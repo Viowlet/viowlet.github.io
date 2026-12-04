@@ -45,6 +45,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .piece,.sep{position:absolute;left:0;top:0;white-space:nowrap;font-size:inherit;line-height:1;will-change:transform}
 .piece{color:#c8c8c8;padding:5px 4px;transition:color .2s,opacity .35s}
 .piece:hover,.piece:focus-visible{color:#fff;outline:none}
+.piece.self{color:#fff}
 .sep{color:#4a4a4a;pointer-events:none;transition:opacity .35s}
 .piece[hidden],.sep[hidden]{display:none}
 body.filter .piece{opacity:.16;pointer-events:none}
@@ -55,8 +56,10 @@ body.filter .sep{opacity:.25}
 .preview{position:absolute;z-index:4;left:0;top:0;width:230px;pointer-events:none;opacity:0;transform-origin:50% 100%;
   transform:scale(.4);transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.3,1)}
 .preview.show{opacity:1;transform:scale(1)}
-.preview .card{background:rgba(9,9,9,.92);border:1px solid var(--muted);padding:8px}
-.preview .cap{font-size:13px;margin-top:8px;line-height:1.35}
+.preview .card{background:rgba(9,9,9,.92);border:1px solid var(--muted);padding:8px;filter:grayscale(1)}   /* la vista previa, siempre en blanco y negro */
+.preview .media.w .bar span{font-size:10px}
+.preview .media.w .scr iframe{pointer-events:none}
+.preview .cap{font-size:13px;margin-top:0;padding:8px;line-height:1.35;background:rgba(9,9,9,.92);border:1px solid var(--muted);border-top:0}
 .preview .cap span{display:block;color:var(--muted)}
 
 /* HUECOS para las obras (vacíos de momento) */
@@ -75,7 +78,8 @@ body.filter .sep{opacity:.25}
 .media.a .ctrl s{flex:1;height:1px;background:var(--muted)}
 
 /* WEB navegable y CARRUSEL de fotos */
-.media.w .bar span{margin-left:8px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.media.w .bar{min-width:0}
+.media.w .bar span{flex:1 1 auto;min-width:0;margin-left:6px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .media.w .scr{position:relative;overflow:hidden;display:grid;place-items:center}
 .media.w .scr iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:var(--bg)}
 .carousel .slides{position:absolute;inset:0;overflow:hidden}
@@ -89,10 +93,21 @@ body.filter .sep{opacity:.25}
 .carousel .arr.next{right:12px}
 .carousel .count{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:var(--muted);font-size:13px;pointer-events:none}
 
+/* JUEGOS y ÁLBUMES */
+.media .game{display:grid;place-items:center;gap:14px;text-align:center;padding:20px}
+.media .game b{font-weight:400;font-size:clamp(20px,3vw,40px);color:var(--fg);line-height:1}
+.media .game a{border:1px solid var(--muted);padding:9px 16px;color:var(--fg);transition:border-color .2s}
+.media .game a:hover{border-color:var(--fg)}
+.media .album{display:grid;place-items:center;gap:8px;text-align:center}
+.media .album b{font-weight:400;font-size:18px;color:var(--fg)}
+.media.embed{place-items:stretch}
+.media.embed iframe{width:100%;height:100%;border:0;display:block}
+
 /* VISOR (al hacer clic): la obra en el centro, la ficha a la derecha y el fondo desenfocado */
 .viewer{position:fixed;inset:0;z-index:30;display:none;background:rgba(9,9,9,.35);
   -webkit-backdrop-filter:blur(7px) brightness(.6);backdrop-filter:blur(7px) brightness(.6);opacity:0;transition:opacity .3s}
 .viewer.open{display:block}
+.anidada .viewer{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(9,9,9,.86)}
 .viewer.show{opacity:1}
 .viewer .stage{position:absolute}                                             /* tamaño y posición los calcula el script según la obra */
 .viewer .stage .media{width:100%;height:100%;max-width:none;margin:0;aspect-ratio:auto;font-size:16px;border-color:var(--muted);transition:transform .45s cubic-bezier(.2,.8,.25,1)}
@@ -114,6 +129,8 @@ footer{
   color:var(--muted);font-size:13px;position:relative;z-index:3;background:var(--bg)
 }
 .footer-copy{justify-self:start}
+.footer-mid{justify-self:center;transition:color .2s}
+.footer-mid:hover{color:var(--fg)}
 .footer-links{justify-self:end;display:flex;flex-wrap:wrap;gap:18px}
 .footer-links a{transition:color .2s}
 .footer-links a:hover{color:var(--fg)}
@@ -126,7 +143,7 @@ footer{
   .intro-info{max-width:none;padding-top:0}
   .galaxy{height:max(660px,205vw)}
   footer{padding-top:12px;padding-bottom:14px;font-size:14px;grid-template-columns:1fr;row-gap:10px}
-  .footer-links{justify-self:start}
+  .footer-links,.footer-mid{justify-self:start}
 }
 @media(max-width:500px){:root{--h1:32px}}
 @media(prefers-reduced-motion:reduce){.preview,.viewer,.viewer .stage .media{transition:none}}
@@ -163,7 +180,7 @@ footer{
 
 <footer>
   <span class="footer-copy">Violeta Sarabia © 2026</span>
-  <span></span>
+  <a class="footer-mid" href="contacto.html">Contacto</a>
   <nav class="footer-links" aria-label="Textos">
     <span>Textos:</span>
     <a href="ficcion.html">Ficción</a>
@@ -189,22 +206,43 @@ const RELLENO = [
   'Ut labore', 'Et dolore', 'Magna aliqua', 'Ut enim', 'Ad minim', 'Veniam', 'Quis nostrud', 'Exercitation',
   'Ullamco', 'Laboris nisi', 'Aliquip', 'Ex ea commodo', 'Consequat', 'Duis aute', 'Irure dolor', 'Reprehenderit',
   'Voluptate', 'Velit esse', 'Cillum', 'Fugiat nulla', 'Pariatur', 'Excepteur', 'Sint occaecat', 'Cupidatat',
-  'Non proident', 'Sunt in culpa', 'Qui officia', 'Deserunt', 'Mollit anim', 'Id est laborum', 'Nemo enim', 'Ipsam',
-  'Quia voluptas', 'Aspernatur', 'Odit aut', 'Fugit'
-].map((t, i) => ({ titulo: t, cat: ['sonido', 'fotografia', 'videojuegos', 'audiovisual'][(i * 3 + (i >> 2)) % 4] }));
+  'Non proident', 'Sunt in culpa', 'Qui officia', 'Deserunt', 'Mollit anim', 'Id est laborum'
+].map((t, i) => ({ titulo: t, cat: ['sonido', 'fotografia', 'audiovisual'][(i * 2 + (i >> 2)) % 3] }));
 const OBRAS = [
-  /* Webs reales: al abrirlas se pueden usar dentro del visor */
+  /* WEB: al abrirlas se pueden usar dentro del visor */
   { titulo: 'I Need Space', cat: 'web', url: 'https://ineedspace.violetasarabia.com', anio: '2026',
     herramientas: 'HTML, CSS, JavaScript, Three.js',
     descripcion: 'Web divulgativa y bilingüe sobre psicología espacial: cielo estrellado animado, astronauta interactivo, la ISS en directo, un psicotest y un mapa de conocimiento en 3D.' },
-  { titulo: 'Violeta Sarabia', cat: 'web', url: 'index.html', urlTexto: 'violetasarabia.com', anio: '2026',
+  { titulo: 'Violeta Sarabia', cat: 'web', url: 'index.html', urlTexto: 'violetasarabia.com', anio: '2026', yo: true,
     herramientas: 'HTML, CSS, JavaScript',
     descripcion: 'Esta misma web: textos dibujados con sus propias letras. Entra en su Portfolio y ábrela otra vez…' },
+  { titulo: 'Colectivo Pepita', cat: 'web', url: 'https://colectivopepita.org/', conColaboradores: true },
+  /* VIDEOJUEGOS: se descargan desde itch.io */
+  { titulo: 'Dear Tester', cat: 'videojuegos', enlace: 'https://uvesarabia.itch.io/dear-tester',
+    colaboradores: 'Alvaro Melendez (programación) · Leño y Palmera Games', herramientas: 'Unity', tiempo: 'Menos de un mes',
+    descripcion: 'Clicker satírico de un solo botón: depuras un sistema operativo ficticio, Curtains, y arreglas sus archivos corruptos y «malvados» antes del lanzamiento. Diseño de juego y narrativo, música, efectos y arte 2D.' },
+  { titulo: 'Disforia', cat: 'videojuegos', enlace: 'https://uvesarabia.itch.io/disforia' },
+  { titulo: 'Me reparto la caja', cat: 'videojuegos', enlace: 'https://juanjo-garbas.itch.io/reparto-la-caja', anio: '2024',
+    colaboradores: 'Juanjo_GarBas, Juanma Cabrera, kuriblu, firstend, Rom the sheep', tiempo: '48 horas', lugar: 'Málaga',
+    descripcion: '«Me reparto la caja: llega hoy». Sobrevive a un día de reparto para la megamultinacional JUNGLE.COM. Hecho en la 18.ª Málaga Jam, donde ganamos el premio al mejor diseño visual.' },
+  { titulo: 'Deception', cat: 'videojuegos', pronto: true, anio: '2026-27',
+    descripcion: 'Proyecto transmedia seleccionado en la convocatoria de medios del Ministerio de Ciencia para la Campaña Antártica Española 2026-27.' },
+  /* SONIDO */
+  { titulo: 'Tiovivo', cat: 'sonido', bandcamp: 3350479995, enlace: 'https://uvesarabia.bandcamp.com/album/tiovivo', anio: '2024',
+    colaboradores: 'Carlos Baeza Kraemer (baekra), en las pistas 7 y 8', tiempo: '2023-2024', lugar: 'Málaga', resumen: '21 pistas · 33 min',
+    descripcion: 'Banda sonora original de Tiovivo, mi primer mediometraje, que suelo tocar en directo durante la proyección. Se ha proyectado en el Museo Ruso de Málaga (Moments Festival), en el Contenedor Cultural de la UMA y en el Aula Magna de la Facultad de Comunicación de la UMA, dentro del ciclo Cinema Sideral.' },
   ...RELLENO
 ];
 /* Campos de cada obra (los que falten salen como —):
    titulo, cat, anio, colaboradores, herramientas, tiempo, lugar, descripcion
-   web: url (y urlTexto, lo que se ve en la barra) · fotografía: fotos: ['fotos/serie/1.jpg', …] (sin fotos: 5 huecos de ejemplo) */
+   fotografía: camara, software, fotos: ['fotos/serie/1.jpg', …] (sin fotos: 5 huecos de ejemplo)
+   web: url (y urlTexto, lo que se ve en la barra); conColaboradores: true para mostrar ese campo
+   videojuegos: enlace (itch.io) · pronto: true para «Próximamente» · sonido: bandcamp (número del álbum) */
+const FICHA = {                                                                // qué campos lleva cada categoría
+  fotografia: [['anio', 'Año'], ['camara', 'Cámara'], ['software', 'Software'], ['lugar', 'Lugar']],
+  web: [['anio', 'Año'], ['colaboradores', 'Colaboradores'], ['herramientas', 'Herramientas'], ['tiempo', 'Tiempo de creación']],
+  otras: [['anio', 'Año'], ['colaboradores', 'Colaboradores'], ['herramientas', 'Herramientas'], ['tiempo', 'Tiempo de creación'], ['lugar', 'Lugar']]
+};
 
 (() => {
   const gal = document.querySelector('.galaxy'), cv = gal.querySelector('canvas'), ctx = cv.getContext('2d');
@@ -275,8 +313,8 @@ const OBRAS = [
       const [x, y] = proj(r, th);
       if (x < 10 || x > W - 10 || y < 10 || y > H - 10) continue;
       if (inner.some(q => { const [qx, qy] = proj(q.r, q.th); return Math.abs(qx - x) < 34 && Math.abs(qy - y) < 22; })) continue;
-      if (pieces.some(p => !p.el.hidden && Math.abs(p.x0 - x) < p.w / 2 + 12 && Math.abs(p.y0 - y) < 16)) continue;
-      inner.push({ r, th, ch: NAME[(rnd() * NAME.length) | 0], ph: rnd() * TAU, sp: 0.7 + rnd() * 1.5 }); i++;
+      if (pieces.some(p => !p.el.hidden && [-SWAY, 0, SWAY].some(f => { const [px, py] = proj(p.r, p.th + f); return Math.abs(px - x) < p.w / 2 + 12 && Math.abs(py - y) < 18; }))) continue;
+      inner.push({ r, th, x, y, ch: NAME[(rnd() * NAME.length) | 0], ph: rnd() * TAU, sp: 0.7 + rnd() * 1.5 }); i++;
     }
   }
   let dust = [], stars = [], inner = [];
@@ -327,6 +365,7 @@ const OBRAS = [
     if (!reduce) phase += TAU / PERIOD * speed * dt;
     rot = SWAY * Math.sin(phase);
     const tsec = now / 1000;
+    if (viewer.classList.contains('show')) { requestAnimationFrame(frame); return; }   // detrás del visor desenfocado, la galaxia se queda quieta
     ctx.clearRect(0, 0, W, H);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const s of stars) {                                                   // estrellas que titilan
@@ -334,9 +373,9 @@ const OBRAS = [
       ctx.globalAlpha = a; ctx.fillStyle = '#fff'; ctx.font = '13px "Fixedsys Excelsior",monospace'; ctx.fillText(s.ch, s.x, s.y);
     }
     ctx.font = '13px "Fixedsys Excelsior",monospace';
-    for (const s of inner) {                                                   // estrellas sueltas entre los brazos (giran con la galaxia)
+    for (const s of inner) {                                                   // estrellas sueltas entre los brazos (quietas)
       const a = twinkle(s, tsec); if (!a) continue;
-      const [x, y] = proj(s.r, s.th + rot); ctx.globalAlpha = a; ctx.fillStyle = '#fff'; ctx.fillText(s.ch, x, y);
+      ctx.globalAlpha = a; ctx.fillStyle = '#fff'; ctx.fillText(s.ch, s.x, s.y);
     }
     ctx.font = '10px "Fixedsys Excelsior",monospace';
     for (const d of dust) {
@@ -360,11 +399,19 @@ const OBRAS = [
     const k = { sonido: 'a', fotografia: 'p', web: 'w', videojuegos: 'v', audiovisual: 'v' }[o.cat];
     const label = { sonido: '[ audio ]', fotografia: '[ foto ]', web: '[ web ]', videojuegos: '[ juego ]', audiovisual: '[ vídeo ]' }[o.cat];
     if (k === 'w') {
-      const shown = o.urlTexto || (o.url || '').replace(/^https?:\/\//, '');
-      const scr = full && o.url ? `<iframe src="${esc(o.url)}" title="${esc(o.titulo)}"></iframe>` : (shown ? esc(shown) : label);
+      const shown = o.urlTexto || (o.url || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+      const scr = o.url ? `<iframe src="${esc(o.url)}" title="${esc(o.titulo)}"${full ? '' : ' tabindex="-1" aria-hidden="true"'}></iframe>` : label;
       return `<div class="media w"><div class="bar"><i></i><i></i><i></i><span>${esc(shown)}</span></div><div class="scr">${scr}</div></div>`;
     }
-    if (k === 'a') return `<div class="media a"><div class="wave">${label}</div><div class="ctrl"><b></b><s></s><span>0:00</span></div></div>`;
+    if (k === 'a') {
+      if (full && o.bandcamp) return `<div class="media a embed"><iframe src="https://bandcamp.com/EmbeddedPlayer/album=${o.bandcamp}/size=large/bgcol=0d0d0d/linkcol=ffffff/artwork=small/tracklist=true/transparent=true/" title="${esc(o.titulo)}" seamless></iframe></div>`;
+      const wave = o.resumen ? `<div class="album"><b>${esc(o.titulo)}</b>${esc(o.resumen)}</div>` : label;
+      return `<div class="media a"><div class="wave">${wave}</div><div class="ctrl"><b></b><s></s><span>0:00</span></div></div>`;
+    }
+    if (o.cat === 'videojuegos' && (o.enlace || o.pronto)) {
+      const btn = o.pronto ? 'Próximamente' : (full ? `<a href="${esc(o.enlace)}" target="_blank" rel="noopener">Jugar en itch.io ↗</a>` : 'itch.io');
+      return `<div class="media v"><div class="game"><b>${esc(o.titulo)}</b>${btn}</div></div>`;
+    }
     if (k === 'p') {
       const n = nFotos(o), slide = j => o.fotos && o.fotos[j] ? `<img src="${esc(o.fotos[j])}" alt="${esc(o.titulo)} · ${j + 1}" draggable="false">` : `[ foto ${j + 1} / ${n} ]`;
       if (!full) return `<div class="media p">${slide(0)}</div>`;
@@ -407,9 +454,19 @@ const OBRAS = [
   function showPreview(p) {
     if (!canHover) return;
     hover = p; target = 0.05;
-    prev.querySelector('.card').innerHTML = mediaHTML(p.o, false);
+    if (prevOf !== p) {                                                        // (si es la misma obra, no se vuelve a cargar)
+      prevOf = p; prev.querySelector('.card').innerHTML = mediaHTML(p.o, false);
+      const m = prev.querySelector('.media.w');
+      if (m) scaleWeb(m, 214, 214 / (16 / 10));
+    }
     prev.querySelector('.cap').innerHTML = `${esc(p.o.titulo)}<span>${CATS[p.o.cat]}${p.o.anio ? ' · ' + p.o.anio : ''}${p.o.cat === 'fotografia' ? ' · ' + nFotos(p.o) + ' fotos' : ''}</span>`;
     placePreview(p); prev.classList.add('show');
+  }
+  let prevOf = null;
+  function scaleWeb(m, w, h) {                                               // la web se dibuja a tamaño de escritorio (o móvil) y se reduce para caber en el marco
+    const fr = m.querySelector('.scr iframe'); if (!fr) return;
+    const sw = w - 2, sh = h - 24, VW = sw >= 600 || !m.closest('.viewer') ? 1280 : 390, k = sw / VW;
+    Object.assign(fr.style, { width: VW + 'px', height: (sh / k) + 'px', transform: `scale(${k})` });
   }
   function hidePreview() { hover = null; target = 1; prev.classList.remove('show'); }
   pieces.forEach(p => {
@@ -430,11 +487,8 @@ const OBRAS = [
     stage.innerHTML = mediaHTML(o, true);
     info.innerHTML = `<h2>${esc(o.titulo)}</h2><dl>
       <dt>Categoría</dt><dd>${CATS[o.cat]}</dd>
-      <dt>Año</dt><dd>${esc(dash(o.anio))}</dd>
-      <dt>Colaboradores</dt><dd>${esc(dash(o.colaboradores))}</dd>
-      <dt>Herramientas</dt><dd>${esc(dash(o.herramientas))}</dd>
-      <dt>Tiempo de creación</dt><dd>${esc(dash(o.tiempo))}</dd>
-      <dt>Lugar</dt><dd>${esc(dash(o.lugar))}</dd></dl>
+      ${(FICHA[o.cat] || FICHA.otras).filter(([k]) => k !== 'colaboradores' || o.cat !== 'web' || o.conColaboradores)
+        .map(([k, l]) => `<dt>${l}</dt><dd>${esc(dash(o[k]))}</dd>`).join('')}</dl>
       <p class="desc"><span>Descripción</span>${esc(dash(o.descripcion))}</p>`;
     viewer.classList.add('open');
     sizeViewer();
@@ -469,11 +523,7 @@ const OBRAS = [
       Object.assign(info.style, { left: (vw - Math.max(w, Math.min(vw * 0.88, 560))) / 2 + 'px', top: (top + h + 24) + 'px',
         width: Math.max(w, Math.min(vw * 0.88, 560)) + 'px', maxHeight: (vh - top - h - 40) + 'px', transform: 'none' });
     }
-    const fr = m.querySelector('iframe');
-    if (fr) {                                                                  // la web se dibuja a tamaño de escritorio y se reduce para caber en el marco
-      const sw = w - 2, sh = h - 24, VW = sw >= 600 ? 1280 : 390, k = sw / VW;
-      Object.assign(fr.style, { width: VW + 'px', height: (sh / k) + 'px', transform: `scale(${k})` });
-    }
+    if (m.classList.contains('w')) scaleWeb(m, w, h);
   }
   addEventListener('resize', () => { if (viewer.classList.contains('open')) sizeViewer(); });
   function closeViewer() {
@@ -500,7 +550,16 @@ const OBRAS = [
     pieces.forEach(p => p.el.classList.toggle('on', on && p.o.cat === btn.dataset.cat));
   }));
 
-  const start = () => { layout(); requestAnimationFrame(t => { lastT = t; frame(t); }); };
+  // --- recursión: dentro de un marco, la propia web se resalta y, a partir del segundo nivel, se abre sola
+  let depth = 0; try { for (let w = window; w !== w.parent && depth < 20; w = w.parent) depth++; } catch (e) {}
+  const yo = pieces.find(p => p.o.yo);
+  if (yo) yo.o.url = 'index.html?nivel=' + (depth + 1);                     // dirección distinta en cada nivel (si no, el navegador corta la recursión)
+  if (depth >= 1) document.documentElement.classList.add('anidada');        // dentro de un marco: sin desenfoque (se ve mejor y va más ligero)
+  if (depth >= 1 && yo) { yo.el.classList.add('self'); yo.el.style.fontSize = Math.min(2.4, Math.pow(1.5, depth)) + 'em'; }
+  const start = () => {
+    layout(); requestAnimationFrame(t => { lastT = t; frame(t); });
+    if (depth >= 2 && yo && !yo.el.hidden) setTimeout(() => openViewer(yo), 700);
+  };
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 150); });
 })();

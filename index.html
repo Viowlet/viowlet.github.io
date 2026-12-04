@@ -84,6 +84,7 @@ footer{
 .footer-links a:hover{color:var(--fg)}
 .footer-links a.footer-portfolio{color:var(--fg);text-decoration:none;text-underline-offset:4px;text-decoration-thickness:1px}   /* Portfolio, en blanco para que destaque */
 .footer-links a.footer-portfolio:hover,.footer-links a.footer-portfolio:focus-visible{text-decoration:underline;text-decoration-color:var(--fg)}
+.footer-links a.footer-portfolio{font-size:calc(1em * var(--anidada, 1));line-height:1}
 
 @media(max-width:900px){
   .intro h1{font-size:48px}
@@ -110,6 +111,19 @@ footer{
 <link rel="icon" type="image/png" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script src="analytics.js" defer></script>
+<script>
+/* Si la web se abre dentro de sí misma (Portfolio → Violeta Sarabia), el enlace a Portfolio crece en cada nivel
+   para que siempre se pueda pulsar, aunque todo lo demás se vea cada vez más pequeño. */
+(function () {
+  var d = 0; try { for (var w = window; w !== w.parent && d < 20; w = w.parent) d++; } catch (e) {}
+  if (!d) return;
+  document.documentElement.style.setProperty('--anidada', Math.min(14, Math.pow(1.9, d)));
+  // cada nivel lleva su propia dirección: el navegador no deja abrir una página dentro de otra con la misma dirección
+  addEventListener('DOMContentLoaded', function () {
+    var a = document.querySelector('a.footer-portfolio'); if (a) a.href = 'portfolio.html?nivel=' + d;
+  });
+})();
+</script>
 </head>
 <body>
 
