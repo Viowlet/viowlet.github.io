@@ -119,6 +119,9 @@ body.filter .sep{opacity:.25}
 .viewer .info dd{margin:0}
 .viewer .info .desc{margin-top:16px;color:var(--fg)}
 .viewer .info .desc span{display:block;color:var(--muted)}
+.viewer .info .links{margin:14px 0 0}
+.viewer .info .links a{color:var(--muted);transition:color .2s}
+.viewer .info .links a:hover{color:var(--fg)}
 .viewer .close{position:absolute;top:22px;right:var(--pad);font-size:13px;color:var(--muted);transition:color .2s}
 .viewer .close:hover{color:var(--fg)}
 
@@ -201,13 +204,13 @@ footer{
    cat: sonido | fotografia | web | videojuegos | audiovisual
    Cuando tengamos las obras, aquí irán también el archivo (audio, vídeo, imagen, web…) y los datos de la ficha. */
 const CATS = { sonido: 'Sonido', fotografia: 'Fotografía', web: 'Web', videojuegos: 'Videojuegos', audiovisual: 'Audiovisual' };
-const RELLENO = [
+const RELLENO = [                                                             // títulos de relleno: se van sustituyendo por obras reales
   'Lorem ipsum', 'Dolor sit', 'Amet', 'Consectetur', 'Adipiscing elit', 'Sed do', 'Eiusmod', 'Tempor incididunt',
   'Ut labore', 'Et dolore', 'Magna aliqua', 'Ut enim', 'Ad minim', 'Veniam', 'Quis nostrud', 'Exercitation',
   'Ullamco', 'Laboris nisi', 'Aliquip', 'Ex ea commodo', 'Consequat', 'Duis aute', 'Irure dolor', 'Reprehenderit',
-  'Voluptate', 'Velit esse', 'Cillum', 'Fugiat nulla', 'Pariatur', 'Excepteur', 'Sint occaecat', 'Cupidatat',
-  'Non proident', 'Sunt in culpa', 'Qui officia', 'Deserunt', 'Mollit anim', 'Id est laborum'
+  'Voluptate', 'Velit esse', 'Cillum', 'Fugiat nulla', 'Pariatur', 'Excepteur', 'Sint occaecat', 'Cupidatat'
 ].map((t, i) => ({ titulo: t, cat: ['sonido', 'fotografia', 'audiovisual'][(i * 2 + (i >> 2)) % 3] }));
+const ITCH = 'Abrir en itch.io';
 const OBRAS = [
   /* WEB: al abrirlas se pueden usar dentro del visor */
   { titulo: 'I Need Space', cat: 'web', url: 'https://ineedspace.violetasarabia.com', anio: '2026',
@@ -217,27 +220,42 @@ const OBRAS = [
     herramientas: 'HTML, CSS, JavaScript',
     descripcion: 'Esta misma web: textos dibujados con sus propias letras. Entra en su Portfolio y ábrela otra vez…' },
   { titulo: 'Colectivo Pepita', cat: 'web', url: 'https://colectivopepita.org/', conColaboradores: true },
-  /* VIDEOJUEGOS: se descargan desde itch.io */
-  { titulo: 'Dear Tester', cat: 'videojuegos', enlace: 'https://uvesarabia.itch.io/dear-tester',
+  /* VIDEOJUEGOS: su página de itch.io, navegable dentro del visor */
+  { titulo: 'Dear Tester', cat: 'videojuegos', url: 'https://uvesarabia.itch.io/dear-tester', enlace: 'https://uvesarabia.itch.io/dear-tester', enlaceTexto: ITCH,
     colaboradores: 'Alvaro Melendez (programación) · Leño y Palmera Games', herramientas: 'Unity', tiempo: 'Menos de un mes',
     descripcion: 'Clicker satírico de un solo botón: depuras un sistema operativo ficticio, Curtains, y arreglas sus archivos corruptos y «malvados» antes del lanzamiento. Diseño de juego y narrativo, música, efectos y arte 2D.' },
-  { titulo: 'Disforia', cat: 'videojuegos', enlace: 'https://uvesarabia.itch.io/disforia' },
-  { titulo: 'Me reparto la caja', cat: 'videojuegos', enlace: 'https://juanjo-garbas.itch.io/reparto-la-caja', anio: '2024',
+  { titulo: 'Disforia', cat: 'videojuegos', url: 'https://uvesarabia.itch.io/disforia', enlace: 'https://uvesarabia.itch.io/disforia', enlaceTexto: ITCH },
+  { titulo: 'Me reparto la caja', cat: 'videojuegos', url: 'https://juanjo-garbas.itch.io/reparto-la-caja', enlace: 'https://juanjo-garbas.itch.io/reparto-la-caja', enlaceTexto: ITCH, anio: '2024',
     colaboradores: 'Juanjo_GarBas, Juanma Cabrera, kuriblu, firstend, Rom the sheep', tiempo: '48 horas', lugar: 'Málaga',
     descripcion: '«Me reparto la caja: llega hoy». Sobrevive a un día de reparto para la megamultinacional JUNGLE.COM. Hecho en la 18.ª Málaga Jam, donde ganamos el premio al mejor diseño visual.' },
   { titulo: 'Deception', cat: 'videojuegos', pronto: true, anio: '2026-27',
     descripcion: 'Proyecto transmedia seleccionado en la convocatoria de medios del Ministerio de Ciencia para la Campaña Antártica Española 2026-27.' },
   /* SONIDO */
-  { titulo: 'Tiovivo', cat: 'sonido', bandcamp: 3350479995, enlace: 'https://uvesarabia.bandcamp.com/album/tiovivo', anio: '2024',
+  { titulo: 'Tiovivo (música)', cat: 'sonido', bandcamp: 3350479995, enlace: 'https://uvesarabia.bandcamp.com/album/tiovivo', enlaceTexto: 'Abrir en Bandcamp', anio: '2024',
     colaboradores: 'Carlos Baeza Kraemer (baekra), en las pistas 7 y 8', tiempo: '2023-2024', lugar: 'Málaga', resumen: '21 pistas · 33 min',
     descripcion: 'Banda sonora original de Tiovivo, mi primer mediometraje, que suelo tocar en directo durante la proyección. Se ha proyectado en el Museo Ruso de Málaga (Moments Festival), en el Contenedor Cultural de la UMA y en el Aula Magna de la Facultad de Comunicación de la UMA, dentro del ciclo Cinema Sideral.' },
+  { titulo: 'La nave del misterio', cat: 'sonido', url: 'entries/la-nave-del-misterio.html', urlTexto: 'violetasarabia.com/entries/la-nave-del-misterio', entrada: 'entries/la-nave-del-misterio.html',
+    tiempo: '40 h', descripcion: 'Ficción sonora: Gregorio, una tormenta en Nochevieja y una antena que no debía tocar. Se escucha en su entrada, con el texto apareciendo al ritmo de la voz.' },
+  { titulo: 'Eco', cat: 'sonido' },
+  /* FOTOGRAFÍA (de momento, 5 huecos por serie) */
+  { titulo: 'Auto-retratos', cat: 'fotografia' },
+  { titulo: 'Abstracción a las cuatro ruedas', cat: 'fotografia' },
+  /* AUDIOVISUAL */
+  { titulo: 'Tiovivo (película)', cat: 'audiovisual', video: 'https://drive.google.com/file/d/13cRvRNY-Dso9aHQpNNshL9IyHpqIerVw/preview', anio: '2024',
+    tiempo: '2023-2024', lugar: 'Málaga',
+    descripcion: 'Mi primer mediometraje: un montaje de cintas caseras acompañado de música original, que suelo tocar en directo durante la proyección. Se ha proyectado en el Museo Ruso de Málaga (Moments Festival), en el Contenedor Cultural de la UMA y en el Aula Magna de la Facultad de Comunicación de la UMA, dentro del ciclo Cinema Sideral.' },
+  { titulo: 'Leño y Palmera', cat: 'audiovisual', video: 'https://www.youtube-nocookie.com/embed/videoseries?list=UUDHcUhhODkm7LvkgtB_Zn-g',
+    enlace: 'https://www.youtube.com/@lenopalmera9986', enlaceTexto: 'Abrir en YouTube',
+    descripcion: 'Proyecto audiovisual en YouTube: vaporwave, lo-fi, dance funk, jazzwave, cultura japonesa de los 80 y 90, VHS, estética cyberpunk, pixel art, retrofuturismo y aparatos y videojuegos obsoletos.' },
   ...RELLENO
 ];
 /* Campos de cada obra (los que falten salen como —):
    titulo, cat, anio, colaboradores, herramientas, tiempo, lugar, descripcion
    fotografía: camara, software, fotos: ['fotos/serie/1.jpg', …] (sin fotos: 5 huecos de ejemplo)
    web: url (y urlTexto, lo que se ve en la barra); conColaboradores: true para mostrar ese campo
-   videojuegos: enlace (itch.io) · pronto: true para «Próximamente» · sonido: bandcamp (número del álbum) */
+   url: cualquier página que se pueda usar dentro del visor (webs, juegos de itch.io, entradas) · enlace + enlaceTexto: abrir fuera
+   video: dirección de inserción (YouTube, Google Drive…) · pronto: true para «Próximamente» · sonido: bandcamp (número del álbum)
+   entrada: enlace a una entrada de esta web */
 const FICHA = {                                                                // qué campos lleva cada categoría
   fotografia: [['anio', 'Año'], ['camara', 'Cámara'], ['software', 'Software'], ['lugar', 'Lugar']],
   web: [['anio', 'Año'], ['colaboradores', 'Colaboradores'], ['herramientas', 'Herramientas'], ['tiempo', 'Tiempo de creación']],
@@ -395,23 +413,21 @@ const FICHA = {                                                                /
   // --- huecos vacíos según el tipo de obra
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const nFotos = o => (o.fotos && o.fotos.length) || 5;
-  function mediaHTML(o, full) {                                                // full: en el visor (web navegable, carrusel de fotos)
+  function mediaHTML(o, full) {                                                // full: en el visor (webs navegables, carrusel de fotos…)
     const k = { sonido: 'a', fotografia: 'p', web: 'w', videojuegos: 'v', audiovisual: 'v' }[o.cat];
     const label = { sonido: '[ audio ]', fotografia: '[ foto ]', web: '[ web ]', videojuegos: '[ juego ]', audiovisual: '[ vídeo ]' }[o.cat];
-    if (k === 'w') {
-      const shown = o.urlTexto || (o.url || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
-      const scr = o.url ? `<iframe src="${esc(o.url)}" title="${esc(o.titulo)}"${full ? '' : ' tabindex="-1" aria-hidden="true"'}></iframe>` : label;
-      return `<div class="media w"><div class="bar"><i></i><i></i><i></i><span>${esc(shown)}</span></div><div class="scr">${scr}</div></div>`;
+    const inert = full ? '' : ' tabindex="-1" aria-hidden="true"';
+    if (o.url) {                                                               // webs, juegos de itch.io y entradas: la página de verdad, en un marco de navegador
+      const shown = o.urlTexto || o.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+      return `<div class="media w"><div class="bar"><i></i><i></i><i></i><span>${esc(shown)}</span></div><div class="scr"><iframe src="${esc(o.url)}" title="${esc(o.titulo)}"${inert}></iframe></div></div>`;
     }
-    if (k === 'a') {
-      if (full && o.bandcamp) return `<div class="media a embed"><iframe src="https://bandcamp.com/EmbeddedPlayer/album=${o.bandcamp}/size=large/bgcol=0d0d0d/linkcol=ffffff/artwork=small/tracklist=true/transparent=true/" title="${esc(o.titulo)}" seamless></iframe></div>`;
-      const wave = o.resumen ? `<div class="album"><b>${esc(o.titulo)}</b>${esc(o.resumen)}</div>` : label;
-      return `<div class="media a"><div class="wave">${wave}</div><div class="ctrl"><b></b><s></s><span>0:00</span></div></div>`;
+    if (o.video) return `<div class="media v embed"><iframe src="${esc(o.video)}" title="${esc(o.titulo)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen${inert}></iframe></div>`;
+    if (k === 'a' && o.bandcamp) {
+      if (full) return `<div class="media a embed bc"><iframe src="https://bandcamp.com/EmbeddedPlayer/album=${o.bandcamp}/size=large/bgcol=0d0d0d/linkcol=ffffff/artwork=small/tracklist=true/transparent=true/" title="${esc(o.titulo)}" seamless></iframe></div>`;
+      return `<div class="media a"><div class="wave"><div class="album"><b>${esc(o.titulo)}</b>${esc(o.resumen || '')}</div></div><div class="ctrl"><b></b><s></s><span>0:00</span></div></div>`;
     }
-    if (o.cat === 'videojuegos' && (o.enlace || o.pronto)) {
-      const btn = o.pronto ? 'Próximamente' : (full ? `<a href="${esc(o.enlace)}" target="_blank" rel="noopener">Jugar en itch.io ↗</a>` : 'itch.io');
-      return `<div class="media v"><div class="game"><b>${esc(o.titulo)}</b>${btn}</div></div>`;
-    }
+    if (k === 'a') return `<div class="media a"><div class="wave">${label}</div><div class="ctrl"><b></b><s></s><span>0:00</span></div></div>`;
+    if (o.pronto) return `<div class="media v"><div class="game"><b>${esc(o.titulo)}</b>Próximamente</div></div>`;
     if (k === 'p') {
       const n = nFotos(o), slide = j => o.fotos && o.fotos[j] ? `<img src="${esc(o.fotos[j])}" alt="${esc(o.titulo)} · ${j + 1}" draggable="false">` : `[ foto ${j + 1} / ${n} ]`;
       if (!full) return `<div class="media p">${slide(0)}</div>`;
@@ -489,7 +505,9 @@ const FICHA = {                                                                /
       <dt>Categoría</dt><dd>${CATS[o.cat]}</dd>
       ${(FICHA[o.cat] || FICHA.otras).filter(([k]) => k !== 'colaboradores' || o.cat !== 'web' || o.conColaboradores)
         .map(([k, l]) => `<dt>${l}</dt><dd>${esc(dash(o[k]))}</dd>`).join('')}</dl>
-      <p class="desc"><span>Descripción</span>${esc(dash(o.descripcion))}</p>`;
+      <p class="desc"><span>Descripción</span>${esc(dash(o.descripcion))}</p>
+      ${o.entrada ? `<p class="links"><a href="${esc(o.entrada)}" target="_top">Ir a la entrada →</a></p>` : ''}
+      ${o.enlace ? `<p class="links"><a href="${esc(o.enlace)}" target="_blank" rel="noopener">${esc(o.enlaceTexto || 'Abrir en otra pestaña')} ↗</a></p>` : ''}`;
     viewer.classList.add('open');
     sizeViewer();
     car = null; if (stage.querySelector('.carousel')) setupCarousel(stage.firstElementChild);
@@ -504,11 +522,12 @@ const FICHA = {                                                                /
   function sizeViewer() {                                                     // la obra, lo más grande posible y centrada; la ficha, a su derecha
     const m = stage.firstElementChild; if (!m) return;
     const vw = innerWidth, vh = innerHeight;
-    const ar = { a: 16 / 9, p: 4 / 5, w: vw < 700 ? 3 / 4 : 16 / 10, v: 16 / 9 }[m.classList[1]] || 16 / 9;
+    const bc = m.classList.contains('bc');                                    // el reproductor de Bandcamp mide como mucho 700 px de ancho
+    const ar = bc ? 700 / 470 : { a: 16 / 9, p: 4 / 5, w: vw < 700 ? 3 / 4 : 16 / 10, v: 16 / 9 }[m.classList[1]] || 16 / 9;
     let wide = vw >= 1000, w, h;
     const fit = (aw, ah) => { w = aw; h = w / ar; if (h > ah) { h = ah; w = h * ar; } };
     if (wide) {
-      fit(Math.min(vw * 0.52, 1000), vh - 170);
+      fit(Math.min(vw * 0.52, bc ? 700 : 1000), vh - 170);
       const left = vw / 2 + w / 2 + 40, iw = Math.min(340, vw - left - 30);
       if (iw < 220) wide = false;
       else {
@@ -517,7 +536,7 @@ const FICHA = {                                                                /
       }
     }
     if (!wide) {                                                               // pantallas estrechas: la obra arriba y la ficha debajo
-      fit(vw * 0.88, vh * 0.5);
+      fit(Math.min(vw * 0.88, bc ? 700 : 1e4), vh * 0.5);
       const top = 64;
       Object.assign(stage.style, { left: (vw - w) / 2 + 'px', top: top + 'px', width: w + 'px', height: h + 'px' });
       Object.assign(info.style, { left: (vw - Math.max(w, Math.min(vw * 0.88, 560))) / 2 + 'px', top: (top + h + 24) + 'px',
