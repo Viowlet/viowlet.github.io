@@ -107,6 +107,9 @@ body.filter .sep{opacity:.25}
 .media .album{display:grid;place-items:center;gap:8px;text-align:center}
 .media .album b{font-weight:400;font-size:18px;color:var(--fg)}
 .media.embed{place-items:stretch}
+.media.img{display:block;aspect-ratio:auto;background:none;border:0}
+.media.img img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain}
+.viewer .stage .media.img img{height:100%;max-height:none}
 .media.embed iframe{width:100%;height:100%;border:0;display:block}
 
 /* VISOR (al hacer clic): la obra en el centro, la ficha a la derecha y el fondo desenfocado */
@@ -115,7 +118,8 @@ body.filter .sep{opacity:.25}
 .viewer.open{display:block}
 .anidada .viewer{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(9,9,9,.86)}
 .viewer.show{opacity:1}
-.viewer .stage{position:absolute}                                             /* tamaño y posición los calcula el script según la obra */
+.viewer .stage{position:absolute}
+.viewer .stage.morph{transition:left .4s cubic-bezier(.3,.7,.3,1),top .4s cubic-bezier(.3,.7,.3,1),width .4s cubic-bezier(.3,.7,.3,1),height .4s cubic-bezier(.3,.7,.3,1)}                                             /* tamaño y posición los calcula el script según la obra */
 .viewer .stage .media{width:100%;height:100%;max-width:none;margin:0;aspect-ratio:auto;font-size:16px;border-color:var(--muted);transition:transform .45s cubic-bezier(.2,.8,.25,1)}
 .viewer .info{position:absolute;font-size:13px;line-height:1.5;opacity:0;transition:opacity .35s .15s;overflow:auto}
 .viewer.show .info{opacity:1}
@@ -158,7 +162,7 @@ footer a,footer span,footer nav{font-size:inherit}                           /* 
   .footer-links,.footer-mid{justify-self:start}
 }
 @media(max-width:500px){:root{--h1:32px}}
-@media(prefers-reduced-motion:reduce){.preview,.viewer,.viewer .stage .media{transition:none}}
+@media(prefers-reduced-motion:reduce){.preview,.viewer,.viewer .stage .media,.viewer .stage.morph{transition:none}}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/favicon-32.png">
@@ -221,13 +225,13 @@ const T = {
         cerrar: 'Cerrar ×', categorias: 'Categorías', galaxia: 'Galaxia de obras', categoria: 'Categoría', descripcion: 'Descripción', pronto: 'Próximamente',
         foto: 'foto', fotos: 'fotos', fotoAnt: 'Foto anterior', fotoSig: 'Foto siguiente', dibujo1: 'dibujo', dibujos: 'dibujos', dibAnt: 'Dibujo anterior', dibSig: 'Dibujo siguiente', entrada: 'Ir a la entrada →', fuera: 'Abrir en otra pestaña',
         itch: 'Descargar en itch.io', itchAbrir: 'Abrir en itch.io', bandcamp: 'Abrir en Bandcamp', youtube: 'Ver en YouTube', obra: 'Obra',
-        anio: 'Año', camara: 'Cámara', software: 'Software', lugar: 'Lugar', lugares: 'Lugares', colaboradores: 'Colaboradores', herramientas: 'Herramientas', tiempo: 'Tiempo de creación',
+        anio: 'Año', camara: 'Cámara', software: 'Software', lugar: 'Lugar', lugares: 'Lugares', colaboradores: 'Colaboradores', instrumentos: 'Instrumentos', herramientas: 'Herramientas', tiempo: 'Tiempo de creación',
         obras: 'En construcción', meta: 'Portfolio — Violeta Sarabia' },
   en: { universo: 'My universe of creations:', contacto: 'Contact', textos: 'Writing:', ficcion: 'Fiction', reflexion: 'Reflection', psicoeducacion: 'Psychoeducation',
         cerrar: 'Close ×', categorias: 'Categories', galaxia: 'Galaxy of works', categoria: 'Category', descripcion: 'Description', pronto: 'Coming soon',
         foto: 'photo', fotos: 'photos', fotoAnt: 'Previous photo', fotoSig: 'Next photo', dibujo1: 'drawing', dibujos: 'drawings', dibAnt: 'Previous drawing', dibSig: 'Next drawing', entrada: 'Go to the post →', fuera: 'Open in a new tab',
         itch: 'Download on itch.io', itchAbrir: 'Open on itch.io', bandcamp: 'Open on Bandcamp', youtube: 'Watch on YouTube', obra: 'Work',
-        anio: 'Year', camara: 'Camera', software: 'Software', lugar: 'Place', lugares: 'Places', colaboradores: 'Collaborators', herramientas: 'Tools', tiempo: 'Time to make',
+        anio: 'Year', camara: 'Camera', software: 'Software', lugar: 'Place', lugares: 'Places', colaboradores: 'Collaborators', instrumentos: 'Instruments', herramientas: 'Tools', tiempo: 'Time to make',
         obras: 'Under construction', meta: 'Portfolio — Violeta Sarabia' }
 };
 const t = k => T[LANG][k] || T.es[k] || k;
@@ -264,19 +268,23 @@ const OBRAS = [
     descripcion_en: 'Interactive landing page with animations, fun facts and info cards.' },
   /* VIDEOJUEGOS: itch.io no deja mostrar sus páginas dentro de otras webs; se ve una tarjeta con el botón de descarga */
   { titulo: 'Dear Tester', cat: 'videojuegos', itch: 'https://uvesarabia.itch.io/dear-tester', plataformas: 'Windows · macOS · Linux', anio: '2017',
+    preview: 'portfolio/preview/DearTester.png', detalle: 'portfolio/detail/DearTester.gif', detalleAR: 650 / 365, enlace: 'https://uvesarabia.itch.io/dear-tester', enlaceTexto: 'itchAbrir',
     colaboradores: 'Alvaro Melendez (programación)', colaboradores_en: 'Alvaro Melendez (programming)',
     herramientas: 'Unity, Gimp, JSFXR', tiempo: 'Menos de un mes', tiempo_en: 'Less than a month', lugar: 'Polo de Contenidos Digitales (Málaga)',
     descripcion: 'Clicker satírico de un solo botón: depuras un sistema operativo ficticio, Curtains, y arreglas sus archivos corruptos y «malvados» antes del lanzamiento. Diseño de juego y narrativo, música, efectos y arte 2D.',
     descripcion_en: 'A satirical one-button clicker: you debug a fictional operating system, Curtains, and fix its corrupted, “evil” files before launch. Game and narrative design, music, sound effects and 2D art.' },
-  { titulo: 'Disforia', cat: 'videojuegos', itch: 'https://uvesarabia.itch.io/disforia', anio: '2020', sin: ['colaboradores', 'lugar'],
+  { titulo: 'Disforia', cat: 'videojuegos', itch: 'https://uvesarabia.itch.io/disforia', anio: '2020', sin: ['colaboradores', 'lugar'], preview: 'portfolio/preview/Disforia.png',
     herramientas: 'Unity', tiempo: 'Menos de un mes', tiempo_en: 'Less than a month',
     descripcion: 'A medio camino entre el corto interactivo y el videojuego pasivo.',
     descripcion_en: 'Halfway between an interactive short film and a passive video game.' },
   { titulo: 'Me reparto la caja', cat: 'videojuegos', itch: 'https://juanjo-garbas.itch.io/reparto-la-caja', plataformas: 'Windows', anio: '2024',
-    colaboradores: 'Juanjo_GarBas, Juanma Cabrera, kuriblu, firstend, Rom the sheep', herramientas: 'Ableton, Adobe Premiere Pro',
+    preview: 'portfolio/preview/MeRepartoLaCaja.png', video: 'https://www.youtube-nocookie.com/embed/dSQhk7TScRs?rel=0',
+    enlace: 'https://juanjo-garbas.itch.io/reparto-la-caja', enlaceTexto: 'itchAbrir',
+    colaboradores: 'Juanjo_GarBas, Juanma Cabrera, kuriblu, firstend, Rom the sheep',
+    instrumentos: 'Roland JD-Xi, Arturia Keystep Pro', herramientas: 'Ableton, Adobe Premiere Pro',
     tiempo: '48 horas', tiempo_en: '48 hours', lugar: 'Polo de Contenidos Digitales (Málaga)',
-    descripcion: '«Me reparto la caja: llega hoy». Sobrevive a un día de reparto para la megamultinacional JUNGLE.COM. Hecho en la 18.ª Málaga Jam, donde ganamos el premio al mejor diseño visual.',
-    descripcion_en: '“Me reparto la caja: llega hoy”. Survive a day of deliveries for the megacorporation JUNGLE.COM. Made at the 18th Málaga Jam, where we won the award for best visual design.' },
+    descripcion: 'Hecho en la 18.ª Málaga Jam, donde ganamos el premio al mejor diseño visual. Fui la encargada de elaborar el tráiler del juego.',
+    descripcion_en: 'Made at the 18th Málaga Jam, where we won the award for best visual design. I was in charge of making the game’s trailer.' },
   { titulo: 'Deception', cat: 'videojuegos', pronto: true, anio: '2026-27', sin: ['tiempo'],
     colaboradores: 'Anna Morales (sizematters), Carlos Vivar, Marta Josa', herramientas: 'Godot, Ableton, Claude',
     lugar: 'Base Gabriel de Castilla (isla Decepción, Antártida)', lugar_en: 'Gabriel de Castilla Base (Deception Island, Antarctica)',
@@ -284,38 +292,55 @@ const OBRAS = [
     descripcion_en: 'Transmedia project selected in the Spanish Ministry of Science media call for the Spanish Antarctic Campaign 2026-27.' },
   /* SONIDO */
   { titulo: 'Tiovivo (música)', cat: 'sonido', bandcamp: 3350479995, enlace: 'https://uvesarabia.bandcamp.com/album/tiovivo', enlaceTexto: 'bandcamp', anio: '2024',
-    sin: ['colaboradores'], herramientas: 'Adobe Premiere Pro, Ableton',
+    sin: ['colaboradores'], preview: 'portfolio/preview/TiovivoMusica.jpg',
+    instrumentos: 'Omnichord, Steel guitar, Roland JD-Xi, Arturia Keystep Pro, Casiotone', herramientas: 'Adobe Premiere Pro, Ableton',
     tiempo: '2023-2024', lugar: 'Málaga', resumen: '21 pistas · 33 min', resumen_en: '21 tracks · 33 min',
     descripcion: 'Banda sonora original de Tiovivo, mi primer mediometraje, que suelo tocar en directo durante la proyección. Se ha proyectado en el Museo Ruso de Málaga (Moments Festival), en el Contenedor Cultural de la UMA y en el Aula Magna de la Facultad de Comunicación de la UMA, dentro del ciclo Cinema Sideral.',
     descripcion_en: 'Original soundtrack for Tiovivo, my first medium-length film, which I usually play live during screenings. It has been screened at the Museo Ruso de Málaga (Moments Festival), the Contenedor Cultural of the University of Málaga and the Aula Magna of its Faculty of Communication, as part of the Cinema Sideral series.' },
   { titulo: 'La nave del misterio', cat: 'sonido', url: 'entries/la-nave-del-misterio.html', urlTexto: 'violetasarabia.com/entries/la-nave-del-misterio', entrada: 'entries/la-nave-del-misterio.html',
-    anio: '2026', sin: ['colaboradores', 'lugar'], herramientas: 'Ableton, AI voice', tiempo: '40 h',
+    anio: '2026', sin: ['colaboradores', 'lugar'], herramientas: 'Ableton, AI voice', tiempo: '40 h', preview: 'portfolio/preview/NaveMisterio.jpg',
     descripcion: 'Escritura creativa de una ficción sonora imitando el estilo de Cuarto Milenio, sintetizando la voz de Íker Jiménez mediante IA. Composición musical y sonidos de creación propia.',
     descripcion_en: 'Creative writing of an audio fiction in the style of Cuarto Milenio, with Íker Jiménez’s voice synthesised by AI. Original music and sound design.' },
-  { titulo: 'Parque', cat: 'sonido' },
-  { titulo: 'Tormenta', cat: 'sonido' },
-  { titulo: 'Máquina Baja', cat: 'sonido' },
   { titulo: 'Eco', cat: 'sonido', anio: '2025', herramientas: 'Ableton',
     video: 'https://drive.google.com/file/d/10HUEtiEmqqS3dIQyNniv3meGxoinQGPu/preview',
-    poster: 'https://drive.google.com/thumbnail?id=10HUEtiEmqqS3dIQyNniv3meGxoinQGPu&sz=w800',
+    preview: 'portfolio/preview/Eco.jpg',
     colaboradores: 'Paula Novo (Magnific AI), Patricia Conor (guion)', colaboradores_en: 'Paula Novo (Magnific AI), Patricia Conor (script)',
     tiempo: 'Una semana', tiempo_en: 'One week', lugar: 'Museo Interactivo de la Música (MIMM, Málaga)',
     descripcion: 'Composición de pieza sonora para un cortometraje proyectado en el MIMM durante la 28ª edición del Festival de Cine de Málaga y el festival MaF.',
     descripcion_en: 'Sound piece composed for a short film screened at the MIMM during the 28th Málaga Film Festival and the MaF festival.' },
-  /* FOTOGRAFÍA (de momento, 5 huecos por serie) */
-  { titulo: 'Auto-retratos', cat: 'fotografia' },
-  { titulo: 'Abstracción a las cuatro ruedas', cat: 'fotografia' },
-  { titulo: 'Personas', cat: 'fotografia' },
-  /* DIBUJO (de momento, 5 huecos por serie) */
-  { titulo: 'Robots', cat: 'dibujo' },
-  { titulo: 'Sci-Fi', cat: 'dibujo' },
+  /* FOTOGRAFÍA (fotos: en el orden de sus nombres; ars: proporción ancho/alto de cada una, para ajustar el marco) */
+  { titulo: 'Auto-retratos', cat: 'fotografia', preview: 'portfolio/preview/autoretratos.jpg',
+    fotos: ['portfolio/fotos/autoretratos/01.jpg', 'portfolio/fotos/autoretratos/02.jpg', 'portfolio/fotos/autoretratos/03.jpg', 'portfolio/fotos/autoretratos/04.jpg', 'portfolio/fotos/autoretratos/05.jpg', 'portfolio/fotos/autoretratos/06.jpg', 'portfolio/fotos/autoretratos/07.jpg', 'portfolio/fotos/autoretratos/08.jpg', 'portfolio/fotos/autoretratos/09.jpg'],
+    ars: [0.6669, 0.6669, 0.6669, 0.6669, 0.6669, 0.6669, 1.4995, 0.6669, 0.6519] },
+  { titulo: 'Abstracción a las cuatro ruedas', cat: 'fotografia', preview: 'portfolio/preview/abstraccion.jpg',
+    fotos: ['portfolio/fotos/abstraccion/01.jpg', 'portfolio/fotos/abstraccion/02.jpg', 'portfolio/fotos/abstraccion/03.jpg', 'portfolio/fotos/abstraccion/04.jpg', 'portfolio/fotos/abstraccion/05.jpg', 'portfolio/fotos/abstraccion/06.jpg', 'portfolio/fotos/abstraccion/07.jpg'],
+    ars: [1.4599, 1.4995, 0.6669, 0.6669, 0.6669, 1.4995, 1.4995] },
+  { titulo: 'Personas', cat: 'fotografia', preview: 'portfolio/preview/personas.jpg',
+    fotos: ['portfolio/fotos/personas/01.jpg', 'portfolio/fotos/personas/02.jpg', 'portfolio/fotos/personas/03.jpg', 'portfolio/fotos/personas/04.jpg', 'portfolio/fotos/personas/05.jpg', 'portfolio/fotos/personas/06.jpg', 'portfolio/fotos/personas/07.jpg', 'portfolio/fotos/personas/08.jpg', 'portfolio/fotos/personas/09.jpg', 'portfolio/fotos/personas/10.jpg', 'portfolio/fotos/personas/11.jpg', 'portfolio/fotos/personas/12.jpg'],
+    ars: [0.6669, 0.6669, 1.4995, 0.8, 0.75, 0.6669, 1.4995, 0.6669, 0.6669, 0.5631, 0.6894, 0.6669] },
+  { titulo: 'National Geographic', cat: 'fotografia', preview: 'portfolio/preview/national-geographic.jpg',
+    fotos: ['portfolio/fotos/national-geographic/01.jpg', 'portfolio/fotos/national-geographic/02.jpg', 'portfolio/fotos/national-geographic/03.jpg', 'portfolio/fotos/national-geographic/04.jpg', 'portfolio/fotos/national-geographic/05.jpg', 'portfolio/fotos/national-geographic/06.jpg', 'portfolio/fotos/national-geographic/07.jpg', 'portfolio/fotos/national-geographic/08.jpg', 'portfolio/fotos/national-geographic/09.jpg', 'portfolio/fotos/national-geographic/10.jpg', 'portfolio/fotos/national-geographic/11.jpg'],
+    ars: [0.75, 1.4995, 0.6669, 1.4995, 1.4995, 1.4995, 0.6669, 0.7756, 0.6669, 0.6669, 0.6669] },
+  /* DIBUJO */
+  { titulo: 'Robots', cat: 'dibujo', preview: 'portfolio/preview/robots.jpg',
+    fotos: ['portfolio/dibujos/robots/01.jpg', 'portfolio/dibujos/robots/02.jpg', 'portfolio/dibujos/robots/03.jpg', 'portfolio/dibujos/robots/04.jpg'],
+    ars: [0.7069, 0.7269, 1.0, 0.75] },
+  { titulo: 'Sci-Fi', cat: 'dibujo', preview: 'portfolio/preview/scifi.jpg',
+    fotos: ['portfolio/dibujos/scifi/01.jpg', 'portfolio/dibujos/scifi/02.jpg', 'portfolio/dibujos/scifi/03.jpg', 'portfolio/dibujos/scifi/04.jpg', 'portfolio/dibujos/scifi/05.jpg', 'portfolio/dibujos/scifi/06.jpg', 'portfolio/dibujos/scifi/07.jpg', 'portfolio/dibujos/scifi/08.jpg', 'portfolio/dibujos/scifi/09.jpg'],
+    ars: [0.7612, 1.0009, 0.6969, 0.8, 0.8, 0.8, 1.3333, 0.7069, 1.0] },
+  { titulo: 'Asia', cat: 'dibujo', preview: 'portfolio/preview/asia.jpg',
+    fotos: ['portfolio/dibujos/asia/01.jpg', 'portfolio/dibujos/asia/02.jpg'],
+    ars: [1.0, 1.0] },
   /* AUDIOVISUAL */
   { titulo: 'Tiovivo (película)', cat: 'audiovisual', video: 'https://drive.google.com/file/d/13cRvRNY-Dso9aHQpNNshL9IyHpqIerVw/preview',
-    poster: 'https://drive.google.com/thumbnail?id=13cRvRNY-Dso9aHQpNNshL9IyHpqIerVw&sz=w800', anio: '2024', sin: ['colaboradores'],
+    preview: 'portfolio/preview/TiovivoPelicula.jpg', anio: '2024', sin: ['colaboradores'],
     herramientas: 'Adobe Premiere Pro, Ableton, Audacity', tiempo: '2023-2024', lugar: 'Málaga',
     descripcion: 'Mi primer mediometraje: un montaje de cintas caseras acompañado de música original, que suelo tocar en directo durante la proyección. Se ha proyectado en el Museo Ruso de Málaga (Moments Festival), en el Contenedor Cultural de la UMA y en el Aula Magna de la Facultad de Comunicación de la UMA, dentro del ciclo Cinema Sideral.',
     descripcion_en: 'My first medium-length film: a montage of home videotapes with original music, which I usually play live during screenings. It has been screened at the Museo Ruso de Málaga (Moments Festival), the Contenedor Cultural of the University of Málaga and the Aula Magna of its Faculty of Communication, as part of the Cinema Sideral series.' },
-  { titulo: 'Leño y Palmera', cat: 'audiovisual', youtube: 'https://www.youtube.com/@lenopalmera9986', anio: '2014-2018', sin: ['colaboradores', 'tiempo'],
+  { titulo: 'Leño y Palmera', cat: 'audiovisual', anio: '2014-2018', sin: ['colaboradores', 'tiempo'],
+    video: 'https://www.youtube-nocookie.com/embed/LDqDnt45xIQ?rel=0',
+    videoPreview: 'https://www.youtube-nocookie.com/embed/LDqDnt45xIQ?autoplay=1&mute=1&controls=0&loop=1&playlist=LDqDnt45xIQ&rel=0',
+    enlace: 'https://www.youtube.com/@lenopalmera9986', enlaceTexto: 'youtube',
     herramientas: 'Camtasia Studio, Adobe Premiere Pro',
     lugares: 'La Térmica, Sala Theatro, Velvet Club, The Club (Málaga) · Fotomatón Bar (Madrid) · Sala X (Sevilla) · Planta Baja (Granada)',
     descripcion: 'Montaje audiovisual de videoclips.', descripcion_en: 'Audiovisual montage of music videos.' },
@@ -331,7 +356,8 @@ const FICHA = {                                                                /
 function campos(o) {
   return (FICHA[o.cat] || FICHA.otras)
     .filter(k => !(o.sin || []).includes(k) && (k !== 'colaboradores' || o.cat !== 'web' || o.conColaboradores))
-    .map(k => (k === 'lugar' && o.lugares ? 'lugares' : k));
+    .map(k => (k === 'lugar' && o.lugares ? 'lugares' : k))
+    .flatMap(k => (k === 'herramientas' && o.instrumentos ? ['instrumentos', k] : [k]));   // Instrumentos, justo encima de Herramientas
 }
 
 (() => {
@@ -499,6 +525,9 @@ function campos(o) {
     const dib = o.cat === 'dibujo';
     const inert = full ? '' : ' tabindex="-1" aria-hidden="true"';
     if (o.enObras) return `<div class="media v"><div class="game"><b>${esc(o.titulo)}</b>${t('obras')}</div></div>`;
+    if (!full && o.preview) return `<div class="media img"><img src="${esc(o.preview)}" alt="" draggable="false"></div>`;          // vista previa: su imagen
+    if (!full && o.videoPreview) return `<div class="media v embed"><iframe src="${esc(o.videoPreview)}" title="${esc(o.titulo)}" allow="autoplay; encrypted-media"${inert}></iframe></div>`;
+    if (full && o.detalle) return `<div class="media img det" data-ar="${o.detalleAR || 16 / 9}"><img src="${esc(o.detalle)}" alt="${esc(o.titulo)}" draggable="false"></div>`;
     if (o.url) {                                                               // webs, juegos de itch.io y entradas: la página de verdad, en un marco de navegador
       const shown = o.urlTexto || o.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
       return `<div class="media w"><div class="bar"><i></i><i></i><i></i><span>${esc(shown)}</span></div><div class="scr"><iframe src="${esc(o.url)}" title="${esc(o.titulo)}"${inert}></iframe></div></div>`;
@@ -522,9 +551,10 @@ function campos(o) {
     if (k === 'a') return `<div class="media a"><div class="wave">${label}</div><div class="ctrl"><b></b><s></s><span>0:00</span></div></div>`;
     if (o.pronto) return `<div class="media v"><div class="game"><b>${esc(o.titulo)}</b>${t('pronto')}</div></div>`;
     if (k === 'p') {
-      const n = nFotos(o), slide = j => o.fotos && o.fotos[j] ? `<img src="${esc(o.fotos[j])}" alt="${esc(o.titulo)} · ${j + 1}" draggable="false">` : `[ ${t(dib ? 'dibujo1' : 'foto')} ${j + 1} / ${n} ]`;
+      const n = nFotos(o), slide = j => o.fotos && o.fotos[j] ? `<img src="${esc(o.fotos[j])}" alt="${esc(o.titulo)} · ${j + 1}" draggable="false"${j > 1 ? ' loading="lazy"' : ''} decoding="async">` : `[ ${t(dib ? 'dibujo1' : 'foto')} ${j + 1} / ${n} ]`;
       if (!full) return `<div class="media p">${slide(0)}</div>`;
-      return `<div class="media p carousel"><div class="slides">${Array.from({ length: n }, (_, j) => `<div class="slide${j ? '' : ' on'}">${slide(j)}</div>`).join('')}</div>` +
+      const ars = o.fotos && o.ars ? ` data-ar="${o.ars[0]}" data-ars="${o.ars.join(',')}"` : '';
+      return `<div class="media p carousel"${ars}><div class="slides">${Array.from({ length: n }, (_, j) => `<div class="slide${j ? '' : ' on'}"${o.ars ? ` data-ar="${o.ars[j]}"` : ''}>${slide(j)}</div>`).join('')}</div>` +
         (n > 1 ? `<button class="arr prev" type="button" aria-label="${t(dib ? 'dibAnt' : 'fotoAnt')}">←</button><button class="arr next" type="button" aria-label="${t(dib ? 'dibSig' : 'fotoSig')}">→</button>` : '') +
         `<div class="count">1 / ${n}</div></div>`;
     }
@@ -532,7 +562,7 @@ function campos(o) {
   }
 
   // --- carrusel de fotos (flechas, teclado y deslizar con el dedo)
-  let car = null;
+  let car = null, morphT = 0;
   function setupCarousel(m) {
     const slides = [...m.querySelectorAll('.slide')], count = m.querySelector('.count');
     if (slides.length < 2) { car = null; return; }
@@ -543,6 +573,11 @@ function campos(o) {
       slides[j].classList.remove('back'); slides[j].style.transition = 'none'; slides[j].classList.toggle('from-left', d < 0);
       slides[j].getBoundingClientRect(); slides[j].style.transition = ''; slides[j].classList.remove('from-left'); slides[j].classList.add('on');
       i = j; count.textContent = (i + 1) + ' / ' + slides.length;
+      if (slides[j].dataset.ar && slides[j].dataset.ar !== m.dataset.ar) {        // el marco toma la forma de la nueva imagen (vertical, horizontal o cuadrada)
+        m.dataset.ar = slides[j].dataset.ar;
+        stage.classList.add('morph'); sizeViewer();
+        clearTimeout(morphT); morphT = setTimeout(() => stage.classList.remove('morph'), 450);
+      }
     };
     m.querySelector('.prev').addEventListener('click', () => go(-1));
     m.querySelector('.next').addEventListener('click', () => go(1));
@@ -621,24 +656,31 @@ function campos(o) {
     const m = stage.firstElementChild; if (!m) return;
     const vw = innerWidth, vh = innerHeight;
     const bc = m.classList.contains('bc');                                    // el reproductor de Bandcamp mide como mucho 700 px de ancho
-    const ar = bc ? 700 / 470 : { a: 16 / 9, p: 4 / 5, w: vw < 700 ? 3 / 4 : 16 / 10, v: 16 / 9 }[m.classList[1]] || 16 / 9;
-    let wide = vw >= 1000, w, h;
-    const fit = (aw, ah) => { w = aw; h = w / ar; if (h > ah) { h = ah; w = h * ar; } };
+    const ar = bc ? 700 / 470 : m.dataset.ar ? +m.dataset.ar : { a: 16 / 9, p: 4 / 5, w: vw < 700 ? 3 / 4 : 16 / 10, v: 16 / 9 }[m.classList[1]] || 16 / 9;
+    const ars = m.dataset.ars ? m.dataset.ars.split(',').map(Number) : [ar];  // en una serie, todas las proporciones
+    let wide = vw >= 1000 || (vw >= 900 && vw > vh), w, h, bw, bh;            // w × h: el marco de ahora · bw × bh: el hueco que ocupa la serie
+    const size = (a, aw, ah) => { let x = aw, y = x / a; if (y > ah) { y = ah; x = y * a; } return [x, y]; };
+    const fit = (aw, ah) => { [w, h] = size(ar, aw, ah); bw = Math.max(...ars.map(a => size(a, aw, ah)[0])); bh = Math.max(...ars.map(a => size(a, aw, ah)[1])); };
     if (wide) {
-      fit(Math.min(vw * 0.52, bc ? 700 : 1000), vh - 170);
-      const left = vw / 2 + w / 2 + 40, iw = Math.min(340, vw - left - 30);
+      const aw = Math.min(vw * 0.52, bc ? 700 : 1000);
+      fit(aw, vh - 170);
+      let cx = vw / 2, iw = Math.min(340, vw - (cx + bw / 2 + 40) - 30);
+      if (iw < 220) {                                                          // pantallas medianas: no cabe la ficha con la obra centrada, así que se centra el conjunto obra + ficha
+        fit(Math.min(aw, vw - 60 - 40 - 240), vh - 170);
+        iw = Math.min(340, vw - 60 - 40 - bw); cx = (vw - (bw + 40 + iw)) / 2 + bw / 2;
+      }
       if (iw < 220) wide = false;
       else {
-        Object.assign(stage.style, { left: (vw - w) / 2 + 'px', top: (vh - h) / 2 + 'px', width: w + 'px', height: h + 'px' });
-        Object.assign(info.style, { left: left + 'px', top: '50%', width: iw + 'px', maxHeight: (vh - 120) + 'px', transform: 'translateY(-50%)' });
+        Object.assign(stage.style, { left: cx - w / 2 + 'px', top: (vh - h) / 2 + 'px', width: w + 'px', height: h + 'px' });
+        Object.assign(info.style, { left: cx + bw / 2 + 40 + 'px', top: '50%', width: iw + 'px', maxHeight: (vh - 120) + 'px', transform: 'translateY(-50%)' });
       }
     }
     if (!wide) {                                                               // pantallas estrechas: la obra arriba y la ficha debajo
       fit(Math.min(vw * 0.88, bc ? 700 : 1e4), vh * 0.5);
-      const top = 64;
-      Object.assign(stage.style, { left: (vw - w) / 2 + 'px', top: top + 'px', width: w + 'px', height: h + 'px' });
-      Object.assign(info.style, { left: (vw - Math.max(w, Math.min(vw * 0.88, 560))) / 2 + 'px', top: (top + h + 24) + 'px',
-        width: Math.max(w, Math.min(vw * 0.88, 560)) + 'px', maxHeight: (vh - top - h - 40) + 'px', transform: 'none' });
+      const top = 64, iw = Math.max(bw, Math.min(vw * 0.88, 560));
+      Object.assign(stage.style, { left: (vw - w) / 2 + 'px', top: top + (bh - h) / 2 + 'px', width: w + 'px', height: h + 'px' });
+      Object.assign(info.style, { left: (vw - iw) / 2 + 'px', top: (top + bh + 24) + 'px',
+        width: iw + 'px', maxHeight: (vh - top - bh - 40) + 'px', transform: 'none' });
     }
     if (m.classList.contains('w')) scaleWeb(m, w, h);
   }
