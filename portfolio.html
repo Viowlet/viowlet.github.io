@@ -222,13 +222,13 @@ const T = {
         foto: 'foto', fotos: 'fotos', fotoAnt: 'Foto anterior', fotoSig: 'Foto siguiente', dibujo1: 'dibujo', dibujos: 'dibujos', dibAnt: 'Dibujo anterior', dibSig: 'Dibujo siguiente', entrada: 'Ir a la entrada →', fuera: 'Abrir en otra pestaña',
         itch: 'Descargar en itch.io', itchAbrir: 'Abrir en itch.io', bandcamp: 'Abrir en Bandcamp', youtube: 'Ver en YouTube', obra: 'Obra',
         anio: 'Año', camara: 'Cámara', software: 'Software', lugar: 'Lugar', lugares: 'Lugares', colaboradores: 'Colaboradores', herramientas: 'Herramientas', tiempo: 'Tiempo de creación',
-        meta: 'Portfolio — Violeta Sarabia' },
+        obras: 'En construcción', meta: 'Portfolio — Violeta Sarabia' },
   en: { universo: 'My universe of creations:', contacto: 'Contact', textos: 'Writing:', ficcion: 'Fiction', reflexion: 'Reflection', psicoeducacion: 'Psychoeducation',
         cerrar: 'Close ×', categorias: 'Categories', galaxia: 'Galaxy of works', categoria: 'Category', descripcion: 'Description', pronto: 'Coming soon',
         foto: 'photo', fotos: 'photos', fotoAnt: 'Previous photo', fotoSig: 'Next photo', dibujo1: 'drawing', dibujos: 'drawings', dibAnt: 'Previous drawing', dibSig: 'Next drawing', entrada: 'Go to the post →', fuera: 'Open in a new tab',
         itch: 'Download on itch.io', itchAbrir: 'Open on itch.io', bandcamp: 'Open on Bandcamp', youtube: 'Watch on YouTube', obra: 'Work',
         anio: 'Year', camara: 'Camera', software: 'Software', lugar: 'Place', lugares: 'Places', colaboradores: 'Collaborators', herramientas: 'Tools', tiempo: 'Time to make',
-        meta: 'Portfolio — Violeta Sarabia' }
+        obras: 'Under construction', meta: 'Portfolio — Violeta Sarabia' }
 };
 const t = k => T[LANG][k] || T.es[k] || k;
 const CATS_I18N = {
@@ -246,12 +246,6 @@ const val = (o, k) => (LANG === 'en' && o[k + '_en']) || o[k];                //
    videojuegos: itch (página del juego), plataformas · pronto: true para «Próximamente»
    audiovisual: video (dirección para insertar) o, si no se puede insertar, tarjeta con enlace; poster: imagen de la vista previa
    sonido: bandcamp (número del álbum) · enlace + enlaceTexto: abrir fuera · entrada: entrada de esta web */
-const RELLENO = [                                                             // títulos de relleno: se van sustituyendo por obras reales
-  ['Lorem ipsum', 'sonido'], ['Amet', 'fotografia'], ['Consectetur', 'sonido'], ['Adipiscing elit', 'sonido'],
-  ['Eiusmod', 'fotografia'], ['Tempor incididunt', 'sonido'], ['Ut labore', 'sonido'], ['Magna aliqua', 'fotografia'],
-  ['Ut enim', 'sonido'], ['Ad minim', 'sonido'], ['Quis nostrud', 'fotografia'], ['Exercitation', 'sonido'],
-  ['Ullamco', 'sonido'], ['Aliquip', 'fotografia'], ['Ex ea commodo', 'sonido']
-].map(([titulo, cat]) => ({ titulo, cat }));
 const OBRAS = [
   /* WEB: al abrirlas se pueden usar dentro del visor */
   { titulo: 'I Need Space', cat: 'web', url: 'https://ineedspace.violetasarabia.com', anio: '2026',
@@ -299,6 +293,7 @@ const OBRAS = [
     descripcion: 'Escritura creativa de una ficción sonora imitando el estilo de Cuarto Milenio, sintetizando la voz de Íker Jiménez mediante IA. Composición musical y sonidos de creación propia.',
     descripcion_en: 'Creative writing of an audio fiction in the style of Cuarto Milenio, with Íker Jiménez’s voice synthesised by AI. Original music and sound design.' },
   { titulo: 'Parque', cat: 'sonido' },
+  { titulo: 'Tormenta', cat: 'sonido' },
   { titulo: 'Máquina Baja', cat: 'sonido' },
   { titulo: 'Eco', cat: 'sonido', anio: '2025', herramientas: 'Ableton',
     video: 'https://drive.google.com/file/d/10HUEtiEmqqS3dIQyNniv3meGxoinQGPu/preview',
@@ -324,8 +319,9 @@ const OBRAS = [
     herramientas: 'Camtasia Studio, Adobe Premiere Pro',
     lugares: 'La Térmica, Sala Theatro, Velvet Club, The Club (Málaga) · Fotomatón Bar (Madrid) · Sala X (Sevilla) · Planta Baja (Granada)',
     descripcion: 'Montaje audiovisual de videoclips.', descripcion_en: 'Audiovisual montage of music videos.' },
-  ...RELLENO
 ];
+// obras de las que aún no hay datos: dentro se ve «En construcción»
+OBRAS.forEach(o => { o.enObras = Object.keys(o).every(k => k === 'titulo' || k === 'cat'); });
 const FICHA = {                                                                // qué campos lleva cada categoría
   fotografia: ['anio', 'camara', 'software', 'lugar'],
   dibujo: ['anio', 'herramientas', 'tiempo'],
@@ -370,7 +366,8 @@ function campos(o) {
     // reparte los títulos por los brazos, uno detrás de otro, dejando sitio para el · entre ellos
     seps.forEach(s => s.remove()); seps.length = 0; slots = [];
     // prueba tamaños de letra y separaciones cada vez más compactos hasta que quepan todos los títulos
-    const FITS = [[16, 28, 1.0], [16, 22, 1.15], [15, 18, 1.3], [14, 14, 1.45], [13, 12, 1.6], [12, 10, 1.8], [11, 8, 2.1], [10, 6, 2.5], [9, 6, 2.6]];
+    const FITS = [[16, 48, 1.0], [16, 38, 1.0], [16, 28, 1.0],                // con pocas obras, algo separadas pero juntas, como una galaxia
+                  [16, 22, 1.15], [15, 18, 1.3], [14, 14, 1.45], [13, 12, 1.6], [12, 10, 1.8], [11, 8, 2.1], [10, 6, 2.5], [9, 6, 2.6]];
     fit: for (const arms of [2, 3]) for (const [fs, gap, RMAX] of FITS) {      // dos brazos; si no caben, tres
       ARMS = arms; orbit.style.fontSize = fs + 'px';
       seps.forEach(s => s.remove()); seps.length = 0;
@@ -380,15 +377,22 @@ function campos(o) {
     rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(11);
     const letters = 'aeiourlstnmcdp';
     dust = [];
-    for (let a = 0; a < ARMS; a++) for (let i = 0; i < 230; i++) {
-      const t = 0.4 + rnd() * 9.2, r = R0 * Math.exp(B * t) * (1 + (rnd() - 0.5) * 0.18);
+    for (let a = 0; a < ARMS; a++) for (let i = 0; i < 560; i++) {               // brazos: muchas letras pequeñas en gris claro
+      const t = 0.4 + rnd() * 9.2, r = R0 * Math.exp(B * t) * (1 + (rnd() - 0.5) * 0.24);
       if (r > 1.05) continue;
-      dust.push({ r, th: t + a * TAU / ARMS + (rnd() - 0.5) * 0.28, ch: rnd() < 0.55 ? '·' : letters[(rnd() * letters.length) | 0], al: 0.1 + 0.22 * (1 - r) * rnd() + 0.05, sz: 10 });
+      dust.push({ r, th: t + a * TAU / ARMS + (rnd() - 0.5) * 0.4, ch: rnd() < 0.3 ? '·' : letters[(rnd() * letters.length) | 0], al: 0.3 + 0.32 * (1 - r) * rnd() + 0.06 * rnd() });
+    }
+    for (let i = 0; i < 160; i++) {                                            // entre los brazos, un velo más tenue
+      const r = 0.15 + Math.sqrt(rnd()) * 0.9;
+      dust.push({ r, th: rnd() * TAU, ch: rnd() < 0.5 ? '·' : letters[(rnd() * letters.length) | 0], al: 0.16 + 0.12 * rnd() });
     }
     for (let i = 0; i < 170; i++) {                                            // núcleo: más denso y brillante
       const r = Math.abs(gauss()) * 0.085, th0 = rnd() * TAU;
-      dust.push({ r, th: th0, ch: letters[(rnd() * letters.length) | 0], al: 0.25 + 0.55 * Math.exp(-r * 18) * rnd() + 0.1, sz: 11 });
+      dust.push({ r, th: th0, ch: letters[(rnd() * letters.length) | 0], al: 0.3 + 0.55 * Math.exp(-r * 18) * rnd() + 0.1 });
     }
+    // el polvo no pisa los títulos (se aparta de sus cajas)
+    const boxes = pieces.filter(p => !p.el.hidden).map(p => [p.x0, p.y0, p.w / 2 + 6, 11]);
+    dust = dust.filter(d => { const [x, y] = proj(d.r, d.th); return !boxes.some(([bx, by, hw, hh]) => Math.abs(x - bx) < hw && Math.abs(y - by) < hh); });
     const NAME = 'VioletaSarabia'.split('');
     stars = [];
     let tries = 0;
@@ -474,7 +478,7 @@ function campos(o) {
     ctx.font = '10px "Fixedsys Excelsior",monospace';
     for (const d of dust) {
       const [x, y] = proj(d.r, d.th + rot);
-      ctx.globalAlpha = d.al; ctx.fillStyle = '#eee'; ctx.fillText(d.ch, x, y);
+      ctx.globalAlpha = d.al; ctx.fillStyle = '#d4d4d4'; ctx.fillText(d.ch, x, y);
     }
     ctx.globalAlpha = 1;
     for (const p of pieces) if (!p.el.hidden) {
@@ -494,6 +498,7 @@ function campos(o) {
     const label = { sonido: '[ audio ]', fotografia: '[ foto ]', dibujo: '[ dibujo ]', web: '[ web ]', videojuegos: '[ juego ]', audiovisual: '[ vídeo ]' }[o.cat];
     const dib = o.cat === 'dibujo';
     const inert = full ? '' : ' tabindex="-1" aria-hidden="true"';
+    if (o.enObras) return `<div class="media v"><div class="game"><b>${esc(o.titulo)}</b>${t('obras')}</div></div>`;
     if (o.url) {                                                               // webs, juegos de itch.io y entradas: la página de verdad, en un marco de navegador
       const shown = o.urlTexto || o.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
       return `<div class="media w"><div class="bar"><i></i><i></i><i></i><span>${esc(shown)}</span></div><div class="scr"><iframe src="${esc(o.url)}" title="${esc(o.titulo)}"${inert}></iframe></div></div>`;
@@ -563,7 +568,7 @@ function campos(o) {
       const m = prev.querySelector('.media.w');
       if (m) scaleWeb(m, 214, 214 / (16 / 10));
     }
-    prev.querySelector('.cap').innerHTML = `${esc(p.o.titulo)}<span>${CATS[p.o.cat]}${p.o.anio ? ' · ' + p.o.anio : ''}${p.o.cat === 'fotografia' || p.o.cat === 'dibujo' ? ' · ' + nFotos(p.o) + ' ' + t(p.o.cat === 'dibujo' ? 'dibujos' : 'fotos') : ''}</span>`;
+    prev.querySelector('.cap').innerHTML = `${esc(p.o.titulo)}<span>${CATS[p.o.cat]}${p.o.anio ? ' · ' + p.o.anio : ''}${!p.o.enObras && (p.o.cat === 'fotografia' || p.o.cat === 'dibujo') ? ' · ' + nFotos(p.o) + ' ' + t(p.o.cat === 'dibujo' ? 'dibujos' : 'fotos') : ''}</span>`;
     placePreview(p); prev.classList.add('show');
   }
   let prevOf = null;
@@ -588,6 +593,7 @@ function campos(o) {
   let current = null;
   function openViewerInfo(p) {
     const o = p.o;
+    if (o.enObras) { info.innerHTML = `<h2 lang="es">${esc(o.titulo)}</h2><dl><dt>${t('categoria')}</dt><dd>${CATS[o.cat]}</dd></dl><p class="desc">${t('obras')}</p>`; return; }
     info.innerHTML = `<h2 lang="es">${esc(o.titulo)}</h2><dl>
       <dt>${t('categoria')}</dt><dd>${CATS[o.cat]}</dd>
       ${campos(o).map(k => `<dt>${t(k)}</dt><dd>${esc(dash(val(o, k)))}</dd>`).join('')}</dl>
