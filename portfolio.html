@@ -221,13 +221,13 @@ footer a,footer span,footer nav{font-size:inherit}                           /* 
 /* ===== IDIOMA: español / inglés (los títulos de las obras no se traducen) ===== */
 let LANG = (() => { try { const q = new URLSearchParams(location.search).get('lang'); if (q) return q === 'en' ? 'en' : 'es'; return localStorage.getItem('vs-lang') === 'en' ? 'en' : 'es'; } catch (e) { return 'es'; } })();
 const T = {
-  es: { universo: 'Mi universo de creaciones:', contacto: 'Contacto', textos: 'Textos:', ficcion: 'Ficción', reflexion: 'Reflexión', psicoeducacion: 'Psicoeducación',
+  es: { universo: 'Mi universo creativo:', contacto: 'Contacto', textos: 'Textos:', ficcion: 'Ficción', reflexion: 'Reflexión', psicoeducacion: 'Psicoeducación',
         cerrar: 'Cerrar ×', categorias: 'Categorías', galaxia: 'Galaxia de obras', categoria: 'Categoría', descripcion: 'Descripción', pronto: 'Próximamente',
         foto: 'foto', fotos: 'fotos', fotoAnt: 'Foto anterior', fotoSig: 'Foto siguiente', dibujo1: 'dibujo', dibujos: 'dibujos', dibAnt: 'Dibujo anterior', dibSig: 'Dibujo siguiente', entrada: 'Ir a la entrada →', fuera: 'Abrir en otra pestaña',
         itch: 'Descargar en itch.io', itchAbrir: 'Abrir en itch.io', abrir: 'Abrir', bandcamp: 'Abrir en Bandcamp', youtube: 'Ver en YouTube', obra: 'Obra',
         anio: 'Año', camara: 'Cámara', software: 'Software', lugar: 'Lugar', lugares: 'Lugares', colaboradores: 'Colaboradores', instrumentos: 'Instrumentos', herramientas: 'Herramientas', tiempo: 'Tiempo de creación',
         obras: 'En construcción', meta: 'Portfolio — Violeta Sarabia' },
-  en: { universo: 'My universe of creations:', contacto: 'Contact', textos: 'Writing:', ficcion: 'Fiction', reflexion: 'Reflection', psicoeducacion: 'Psychoeducation',
+  en: { universo: 'My creative universe:', contacto: 'Contact', textos: 'Writing:', ficcion: 'Fiction', reflexion: 'Reflection', psicoeducacion: 'Psychoeducation',
         cerrar: 'Close ×', categorias: 'Categories', galaxia: 'Galaxy of works', categoria: 'Category', descripcion: 'Description', pronto: 'Coming soon',
         foto: 'photo', fotos: 'photos', fotoAnt: 'Previous photo', fotoSig: 'Next photo', dibujo1: 'drawing', dibujos: 'drawings', dibAnt: 'Previous drawing', dibSig: 'Next drawing', entrada: 'Go to the post →', fuera: 'Open in a new tab',
         itch: 'Download on itch.io', itchAbrir: 'Open on itch.io', abrir: 'Open', bandcamp: 'Open on Bandcamp', youtube: 'Watch on YouTube', obra: 'Work',
