@@ -36,6 +36,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .intro-nav{display:flex;flex-wrap:wrap;gap:18px}
 .intro-nav button{font-size:16px;color:var(--muted);transition:color .2s}
 .intro-nav button:hover,.intro-nav button[aria-pressed="true"]{color:var(--fg)}
+.lang{position:absolute;top:34px;right:var(--pad);display:flex;gap:6px;font-size:13px;color:var(--muted)}
+.lang button{color:var(--muted);transition:color .2s}
+.lang button:hover,.lang button[aria-pressed="true"]{color:var(--fg)}
 
 /* GALAXIA */
 .galaxy{position:relative;overflow:hidden;min-height:0}
@@ -43,7 +46,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .orbit{position:absolute;inset:0}
 .orbit{font-size:16px}
 .piece,.sep{position:absolute;left:0;top:0;white-space:nowrap;font-size:inherit;line-height:1;will-change:transform}
-.piece{color:#c8c8c8;padding:5px 4px;transition:color .2s,opacity .35s}
+.piece{color:#dedede;padding:5px 4px;transition:color .2s,opacity .35s}
 .piece:hover,.piece:focus-visible{color:#fff;outline:none}
 .piece.self{color:#fff}
 .sep{color:#4a4a4a;pointer-events:none;transition:opacity .35s}
@@ -97,6 +100,9 @@ body.filter .sep{opacity:.25}
 .media .game{display:grid;place-items:center;gap:14px;text-align:center;padding:20px}
 .media .game b{font-weight:400;font-size:clamp(20px,3vw,40px);color:var(--fg);line-height:1}
 .media .game a{border:1px solid var(--muted);padding:9px 16px;color:var(--fg);transition:border-color .2s}
+.media .game i{font-style:normal;color:var(--muted);font-size:13px;max-width:34em;line-height:1.5}
+.media .game.vhs{background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);width:100%;height:100%;align-content:center}
+.media.v img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .media .game a:hover{border-color:var(--fg)}
 .media .album{display:grid;place-items:center;gap:8px;text-align:center}
 .media .album b{font-weight:400;font-size:18px;color:var(--fg)}
@@ -143,6 +149,7 @@ footer{
   html,body{height:auto;overflow:auto}
   body{display:block}
   .intro{flex-direction:column;gap:16px;padding-top:18px;padding-bottom:18px}
+  .lang{top:20px}
   .intro-info{max-width:none;padding-top:0}
   .galaxy{height:max(660px,205vw)}
   footer{padding-top:12px;padding-bottom:14px;font-size:14px;grid-template-columns:1fr;row-gap:10px}
@@ -164,8 +171,8 @@ footer{
     <a class="by" href="index.html">Violeta Sarabia</a>
   </div>
   <div class="intro-info">
-    <p>Mi universo de creaciones:</p>
-    <nav class="intro-nav" aria-label="Categorías">
+    <p data-t="universo">Mi universo de creaciones:</p>
+    <nav class="intro-nav" aria-label="Categorías" data-ta="categorias">
       <button type="button" data-cat="sonido" aria-pressed="false">Sonido</button>
       <button type="button" data-cat="fotografia" aria-pressed="false">Fotografía</button>
       <button type="button" data-cat="web" aria-pressed="false">Web</button>
@@ -173,9 +180,10 @@ footer{
       <button type="button" data-cat="audiovisual" aria-pressed="false">Audiovisual</button>
     </nav>
   </div>
+  <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" lang="es">ES</button><span>·</span><button type="button" data-l="en" lang="en">EN</button></div>
 </header>
 
-<main class="galaxy" aria-label="Galaxia de obras">
+<main class="galaxy" aria-label="Galaxia de obras" data-ta="galaxia">
   <canvas aria-hidden="true"></canvas>
   <div class="orbit"></div>
   <div class="preview" aria-hidden="true"><div class="card"></div><div class="cap"></div></div>
@@ -183,17 +191,17 @@ footer{
 
 <footer>
   <span class="footer-copy">Violeta Sarabia © 2026</span>
-  <a class="footer-mid" href="contacto.html">Contacto</a>
-  <nav class="footer-links" aria-label="Textos">
-    <span>Textos:</span>
-    <a href="ficcion.html">Ficción</a>
-    <a href="reflexion.html">Reflexión</a>
-    <a href="psicoeducacion.html">Psicoeducación</a>
+  <a class="footer-mid" href="contacto.html" data-t="contacto">Contacto</a>
+  <nav class="footer-links" aria-label="Textos" data-ta="textos">
+    <span data-t="textos">Textos:</span>
+    <a href="ficcion.html" data-t="ficcion">Ficción</a>
+    <a href="reflexion.html" data-t="reflexion">Reflexión</a>
+    <a href="psicoeducacion.html" data-t="psicoeducacion">Psicoeducación</a>
   </nav>
 </footer>
 
 <div class="viewer" role="dialog" aria-modal="true" aria-label="Obra">
-  <button class="close" type="button">Cerrar ×</button>
+  <button class="close" type="button" data-t="cerrar">Cerrar ×</button>
   <div class="stage"></div>
   <div class="info"></div>
 </div>
@@ -203,64 +211,123 @@ footer{
    Cada obra es una línea. De momento, títulos de relleno y campos vacíos.
    cat: sonido | fotografia | web | videojuegos | audiovisual
    Cuando tengamos las obras, aquí irán también el archivo (audio, vídeo, imagen, web…) y los datos de la ficha. */
-const CATS = { sonido: 'Sonido', fotografia: 'Fotografía', web: 'Web', videojuegos: 'Videojuegos', audiovisual: 'Audiovisual' };
+/* ===== IDIOMA: español / inglés (los títulos de las obras no se traducen) ===== */
+let LANG = (() => { try { const q = new URLSearchParams(location.search).get('lang'); if (q) return q === 'en' ? 'en' : 'es'; return localStorage.getItem('vs-lang') === 'en' ? 'en' : 'es'; } catch (e) { return 'es'; } })();
+const T = {
+  es: { universo: 'Mi universo de creaciones:', contacto: 'Contacto', textos: 'Textos:', ficcion: 'Ficción', reflexion: 'Reflexión', psicoeducacion: 'Psicoeducación',
+        cerrar: 'Cerrar ×', categorias: 'Categorías', galaxia: 'Galaxia de obras', categoria: 'Categoría', descripcion: 'Descripción', pronto: 'Próximamente',
+        foto: 'foto', fotos: 'fotos', fotoAnt: 'Foto anterior', fotoSig: 'Foto siguiente', entrada: 'Ir a la entrada →', fuera: 'Abrir en otra pestaña',
+        itch: 'Descargar en itch.io', itchAbrir: 'Abrir en itch.io', bandcamp: 'Abrir en Bandcamp', youtube: 'Ver en YouTube', obra: 'Obra',
+        anio: 'Año', camara: 'Cámara', software: 'Software', lugar: 'Lugar', lugares: 'Lugares', colaboradores: 'Colaboradores', herramientas: 'Herramientas', tiempo: 'Tiempo de creación',
+        meta: 'Portfolio — Violeta Sarabia' },
+  en: { universo: 'My universe of creations:', contacto: 'Contact', textos: 'Writing:', ficcion: 'Fiction', reflexion: 'Reflection', psicoeducacion: 'Psychoeducation',
+        cerrar: 'Close ×', categorias: 'Categories', galaxia: 'Galaxy of works', categoria: 'Category', descripcion: 'Description', pronto: 'Coming soon',
+        foto: 'photo', fotos: 'photos', fotoAnt: 'Previous photo', fotoSig: 'Next photo', entrada: 'Go to the post →', fuera: 'Open in a new tab',
+        itch: 'Download on itch.io', itchAbrir: 'Open on itch.io', bandcamp: 'Open on Bandcamp', youtube: 'Watch on YouTube', obra: 'Work',
+        anio: 'Year', camara: 'Camera', software: 'Software', lugar: 'Place', lugares: 'Places', colaboradores: 'Collaborators', herramientas: 'Tools', tiempo: 'Time to make',
+        meta: 'Portfolio — Violeta Sarabia' }
+};
+const t = k => T[LANG][k] || T.es[k] || k;
+const CATS_I18N = {
+  es: { sonido: 'Sonido', fotografia: 'Fotografía', web: 'Web', videojuegos: 'Videojuegos', audiovisual: 'Audiovisual' },
+  en: { sonido: 'Sound', fotografia: 'Photography', web: 'Web', videojuegos: 'Video games', audiovisual: 'Audiovisual' }
+};
+const CATS = new Proxy({}, { get: (_, k) => CATS_I18N[LANG][k] });
+const val = (o, k) => (LANG === 'en' && o[k + '_en']) || o[k];                // cada campo puede llevar su versión en inglés: campo_en
+
+/* ===== OBRAS =====
+   Campos (los que falten salen como —): titulo, cat, anio, colaboradores, herramientas, tiempo, lugar (o lugares), descripcion
+   y su versión en inglés añadiendo _en (descripcion_en, tiempo_en…). sin: ['campo', …] quita campos de la ficha.
+   fotografía: camara, software, fotos: ['fotos/serie/1.jpg', …] (sin fotos: 5 huecos de ejemplo)
+   web / entradas: url (se usa dentro del visor) y urlTexto (lo que se ve en la barra)
+   videojuegos: itch (página del juego), plataformas · pronto: true para «Próximamente»
+   audiovisual: video (dirección para insertar) o, si no se puede insertar, tarjeta con enlace; poster: imagen de la vista previa
+   sonido: bandcamp (número del álbum) · enlace + enlaceTexto: abrir fuera · entrada: entrada de esta web */
 const RELLENO = [                                                             // títulos de relleno: se van sustituyendo por obras reales
   'Lorem ipsum', 'Dolor sit', 'Amet', 'Consectetur', 'Adipiscing elit', 'Sed do', 'Eiusmod', 'Tempor incididunt',
   'Ut labore', 'Et dolore', 'Magna aliqua', 'Ut enim', 'Ad minim', 'Veniam', 'Quis nostrud', 'Exercitation',
   'Ullamco', 'Laboris nisi', 'Aliquip', 'Ex ea commodo', 'Consequat', 'Duis aute', 'Irure dolor', 'Reprehenderit',
-  'Voluptate', 'Velit esse', 'Cillum', 'Fugiat nulla', 'Pariatur', 'Excepteur', 'Sint occaecat', 'Cupidatat'
+  'Voluptate'
 ].map((t, i) => ({ titulo: t, cat: ['sonido', 'fotografia', 'audiovisual'][(i * 2 + (i >> 2)) % 3] }));
-const ITCH = 'Abrir en itch.io';
 const OBRAS = [
   /* WEB: al abrirlas se pueden usar dentro del visor */
   { titulo: 'I Need Space', cat: 'web', url: 'https://ineedspace.violetasarabia.com', anio: '2026',
-    herramientas: 'HTML, CSS, JavaScript, Three.js',
-    descripcion: 'Web divulgativa y bilingüe sobre psicología espacial: cielo estrellado animado, astronauta interactivo, la ISS en directo, un psicotest y un mapa de conocimiento en 3D.' },
+    herramientas: 'HTML, CSS, JavaScript, Three.js, Claude',
+    tiempo: '4 fines de semana (en construcción)', tiempo_en: '4 weekends (under construction)',
+    descripcion: 'Web divulgativa e interactiva sobre ciencia y cultura espacial.',
+    descripcion_en: 'Interactive outreach website about space science and culture.' },
   { titulo: 'Violeta Sarabia', cat: 'web', url: 'index.html', urlTexto: 'violetasarabia.com', anio: '2026', yo: true,
-    herramientas: 'HTML, CSS, JavaScript',
-    descripcion: 'Esta misma web: textos dibujados con sus propias letras. Entra en su Portfolio y ábrela otra vez…' },
-  { titulo: 'Colectivo Pepita', cat: 'web', url: 'https://colectivopepita.org/', conColaboradores: true },
-  /* VIDEOJUEGOS: su página de itch.io, navegable dentro del visor */
-  { titulo: 'Dear Tester', cat: 'videojuegos', url: 'https://uvesarabia.itch.io/dear-tester', enlace: 'https://uvesarabia.itch.io/dear-tester', enlaceTexto: ITCH,
-    colaboradores: 'Alvaro Melendez (programación) · Leño y Palmera Games', herramientas: 'Unity', tiempo: 'Menos de un mes',
-    descripcion: 'Clicker satírico de un solo botón: depuras un sistema operativo ficticio, Curtains, y arreglas sus archivos corruptos y «malvados» antes del lanzamiento. Diseño de juego y narrativo, música, efectos y arte 2D.' },
-  { titulo: 'Disforia', cat: 'videojuegos', url: 'https://uvesarabia.itch.io/disforia', enlace: 'https://uvesarabia.itch.io/disforia', enlaceTexto: ITCH },
-  { titulo: 'Me reparto la caja', cat: 'videojuegos', url: 'https://juanjo-garbas.itch.io/reparto-la-caja', enlace: 'https://juanjo-garbas.itch.io/reparto-la-caja', enlaceTexto: ITCH, anio: '2024',
-    colaboradores: 'Juanjo_GarBas, Juanma Cabrera, kuriblu, firstend, Rom the sheep', tiempo: '48 horas', lugar: 'Málaga',
-    descripcion: '«Me reparto la caja: llega hoy». Sobrevive a un día de reparto para la megamultinacional JUNGLE.COM. Hecho en la 18.ª Málaga Jam, donde ganamos el premio al mejor diseño visual.' },
-  { titulo: 'Deception', cat: 'videojuegos', pronto: true, anio: '2026-27',
-    descripcion: 'Proyecto transmedia seleccionado en la convocatoria de medios del Ministerio de Ciencia para la Campaña Antártica Española 2026-27.' },
+    herramientas: 'HTML, CSS, JavaScript, Claude',
+    tiempo: '8 fines de semana (en construcción)', tiempo_en: '8 weekends (under construction)',
+    descripcion: 'El primer blog en el que hasta las imágenes están hechas con texto. Entra en Portfolio una vez, y otra, y otra...',
+    descripcion_en: 'The first blog where even the images are made of text. Go into Portfolio once, and again, and again...' },
+  { titulo: 'Colectivo Pepita', cat: 'web', url: 'https://colectivopepita.org/', conColaboradores: true, anio: '2026',
+    colaboradores: 'Carlos Vivar', herramientas: 'HTML, Claude', tiempo: 'Una tarde', tiempo_en: 'One afternoon',
+    descripcion: 'Landing page interactiva con animaciones, curiosidades y tarjetas informativas.',
+    descripcion_en: 'Interactive landing page with animations, fun facts and info cards.' },
+  /* VIDEOJUEGOS: itch.io no deja mostrar sus páginas dentro de otras webs; se ve una tarjeta con el botón de descarga */
+  { titulo: 'Dear Tester', cat: 'videojuegos', itch: 'https://uvesarabia.itch.io/dear-tester', plataformas: 'Windows · macOS · Linux', anio: '2017',
+    colaboradores: 'Alvaro Melendez (programación)', colaboradores_en: 'Alvaro Melendez (programming)',
+    herramientas: 'Unity, Gimp, JSFXR', tiempo: 'Menos de un mes', tiempo_en: 'Less than a month', lugar: 'Polo de Contenidos Digitales (Málaga)',
+    descripcion: 'Clicker satírico de un solo botón: depuras un sistema operativo ficticio, Curtains, y arreglas sus archivos corruptos y «malvados» antes del lanzamiento. Diseño de juego y narrativo, música, efectos y arte 2D.',
+    descripcion_en: 'A satirical one-button clicker: you debug a fictional operating system, Curtains, and fix its corrupted, “evil” files before launch. Game and narrative design, music, sound effects and 2D art.' },
+  { titulo: 'Disforia', cat: 'videojuegos', itch: 'https://uvesarabia.itch.io/disforia', anio: '2020', sin: ['colaboradores', 'lugar'],
+    herramientas: 'Unity', tiempo: 'Menos de un mes', tiempo_en: 'Less than a month',
+    descripcion: 'A medio camino entre el corto interactivo y el videojuego pasivo.',
+    descripcion_en: 'Halfway between an interactive short film and a passive video game.' },
+  { titulo: 'Me reparto la caja', cat: 'videojuegos', itch: 'https://juanjo-garbas.itch.io/reparto-la-caja', plataformas: 'Windows', anio: '2024',
+    colaboradores: 'Juanjo_GarBas, Juanma Cabrera, kuriblu, firstend, Rom the sheep', herramientas: 'Ableton, Adobe Premiere Pro',
+    tiempo: '48 horas', tiempo_en: '48 hours', lugar: 'Polo de Contenidos Digitales (Málaga)',
+    descripcion: '«Me reparto la caja: llega hoy». Sobrevive a un día de reparto para la megamultinacional JUNGLE.COM. Hecho en la 18.ª Málaga Jam, donde ganamos el premio al mejor diseño visual.',
+    descripcion_en: '“Me reparto la caja: llega hoy”. Survive a day of deliveries for the megacorporation JUNGLE.COM. Made at the 18th Málaga Jam, where we won the award for best visual design.' },
+  { titulo: 'Deception', cat: 'videojuegos', pronto: true, anio: '2026-27', sin: ['tiempo'],
+    colaboradores: 'Anna Morales (sizematters), Carlos Vivar, Marta Josa', herramientas: 'Godot, Ableton, Claude',
+    lugar: 'Base Gabriel de Castilla (isla Decepción, Antártida)', lugar_en: 'Gabriel de Castilla Base (Deception Island, Antarctica)',
+    descripcion: 'Proyecto transmedia seleccionado en la convocatoria de medios del Ministerio de Ciencia para la Campaña Antártica Española 2026-27.',
+    descripcion_en: 'Transmedia project selected in the Spanish Ministry of Science media call for the Spanish Antarctic Campaign 2026-27.' },
   /* SONIDO */
-  { titulo: 'Tiovivo (música)', cat: 'sonido', bandcamp: 3350479995, enlace: 'https://uvesarabia.bandcamp.com/album/tiovivo', enlaceTexto: 'Abrir en Bandcamp', anio: '2024',
-    colaboradores: 'Carlos Baeza Kraemer (baekra), en las pistas 7 y 8', tiempo: '2023-2024', lugar: 'Málaga', resumen: '21 pistas · 33 min',
-    descripcion: 'Banda sonora original de Tiovivo, mi primer mediometraje, que suelo tocar en directo durante la proyección. Se ha proyectado en el Museo Ruso de Málaga (Moments Festival), en el Contenedor Cultural de la UMA y en el Aula Magna de la Facultad de Comunicación de la UMA, dentro del ciclo Cinema Sideral.' },
+  { titulo: 'Tiovivo (música)', cat: 'sonido', bandcamp: 3350479995, enlace: 'https://uvesarabia.bandcamp.com/album/tiovivo', enlaceTexto: 'bandcamp', anio: '2024',
+    sin: ['colaboradores'], herramientas: 'Adobe Premiere Pro, Ableton',
+    tiempo: '2023-2024', lugar: 'Málaga', resumen: '21 pistas · 33 min', resumen_en: '21 tracks · 33 min',
+    descripcion: 'Banda sonora original de Tiovivo, mi primer mediometraje, que suelo tocar en directo durante la proyección. Se ha proyectado en el Museo Ruso de Málaga (Moments Festival), en el Contenedor Cultural de la UMA y en el Aula Magna de la Facultad de Comunicación de la UMA, dentro del ciclo Cinema Sideral.',
+    descripcion_en: 'Original soundtrack for Tiovivo, my first medium-length film, which I usually play live during screenings. It has been screened at the Museo Ruso de Málaga (Moments Festival), the Contenedor Cultural of the University of Málaga and the Aula Magna of its Faculty of Communication, as part of the Cinema Sideral series.' },
   { titulo: 'La nave del misterio', cat: 'sonido', url: 'entries/la-nave-del-misterio.html', urlTexto: 'violetasarabia.com/entries/la-nave-del-misterio', entrada: 'entries/la-nave-del-misterio.html',
-    tiempo: '40 h', descripcion: 'Ficción sonora: Gregorio, una tormenta en Nochevieja y una antena que no debía tocar. Se escucha en su entrada, con el texto apareciendo al ritmo de la voz.' },
-  { titulo: 'Eco', cat: 'sonido' },
+    anio: '2026', sin: ['colaboradores', 'lugar'], herramientas: 'Ableton, AI voice', tiempo: '40 h',
+    descripcion: 'Escritura creativa de una ficción sonora imitando el estilo de Cuarto Milenio, sintetizando la voz de Íker Jiménez mediante IA. Composición musical y sonidos de creación propia.',
+    descripcion_en: 'Creative writing of an audio fiction in the style of Cuarto Milenio, with Íker Jiménez’s voice synthesised by AI. Original music and sound design.' },
+  { titulo: 'Eco', cat: 'sonido', anio: '2025', herramientas: 'Ableton',
+    video: 'https://drive.google.com/file/d/10HUEtiEmqqS3dIQyNniv3meGxoinQGPu/preview',
+    poster: 'https://drive.google.com/thumbnail?id=10HUEtiEmqqS3dIQyNniv3meGxoinQGPu&sz=w800',
+    colaboradores: 'Paula Novo (Magnific AI), Patricia Conor (guion)', colaboradores_en: 'Paula Novo (Magnific AI), Patricia Conor (script)',
+    tiempo: 'Una semana', tiempo_en: 'One week', lugar: 'Museo Interactivo de la Música (MIMM, Málaga)',
+    descripcion: 'Composición de pieza sonora para un cortometraje proyectado en el MIMM durante la 28ª edición del Festival de Cine de Málaga y el festival MaF.',
+    descripcion_en: 'Sound piece composed for a short film screened at the MIMM during the 28th Málaga Film Festival and the MaF festival.' },
   /* FOTOGRAFÍA (de momento, 5 huecos por serie) */
   { titulo: 'Auto-retratos', cat: 'fotografia' },
   { titulo: 'Abstracción a las cuatro ruedas', cat: 'fotografia' },
+  { titulo: 'Personas', cat: 'fotografia' },
   /* AUDIOVISUAL */
-  { titulo: 'Tiovivo (película)', cat: 'audiovisual', video: 'https://drive.google.com/file/d/13cRvRNY-Dso9aHQpNNshL9IyHpqIerVw/preview', anio: '2024',
-    tiempo: '2023-2024', lugar: 'Málaga',
-    descripcion: 'Mi primer mediometraje: un montaje de cintas caseras acompañado de música original, que suelo tocar en directo durante la proyección. Se ha proyectado en el Museo Ruso de Málaga (Moments Festival), en el Contenedor Cultural de la UMA y en el Aula Magna de la Facultad de Comunicación de la UMA, dentro del ciclo Cinema Sideral.' },
-  { titulo: 'Leño y Palmera', cat: 'audiovisual', video: 'https://www.youtube-nocookie.com/embed/videoseries?list=UUDHcUhhODkm7LvkgtB_Zn-g',
-    enlace: 'https://www.youtube.com/@lenopalmera9986', enlaceTexto: 'Abrir en YouTube',
-    descripcion: 'Proyecto audiovisual en YouTube: vaporwave, lo-fi, dance funk, jazzwave, cultura japonesa de los 80 y 90, VHS, estética cyberpunk, pixel art, retrofuturismo y aparatos y videojuegos obsoletos.' },
+  { titulo: 'Tiovivo (película)', cat: 'audiovisual', video: 'https://drive.google.com/file/d/13cRvRNY-Dso9aHQpNNshL9IyHpqIerVw/preview',
+    poster: 'https://drive.google.com/thumbnail?id=13cRvRNY-Dso9aHQpNNshL9IyHpqIerVw&sz=w800', anio: '2024', sin: ['colaboradores'],
+    herramientas: 'Adobe Premiere Pro, Ableton, Audacity', tiempo: '2023-2024', lugar: 'Málaga',
+    descripcion: 'Mi primer mediometraje: un montaje de cintas caseras acompañado de música original, que suelo tocar en directo durante la proyección. Se ha proyectado en el Museo Ruso de Málaga (Moments Festival), en el Contenedor Cultural de la UMA y en el Aula Magna de la Facultad de Comunicación de la UMA, dentro del ciclo Cinema Sideral.',
+    descripcion_en: 'My first medium-length film: a montage of home videotapes with original music, which I usually play live during screenings. It has been screened at the Museo Ruso de Málaga (Moments Festival), the Contenedor Cultural of the University of Málaga and the Aula Magna of its Faculty of Communication, as part of the Cinema Sideral series.' },
+  { titulo: 'Leño y Palmera', cat: 'audiovisual', youtube: 'https://www.youtube.com/@lenopalmera9986', anio: '2014-2018', sin: ['colaboradores', 'tiempo'],
+    herramientas: 'Camtasia Studio, Adobe Premiere Pro',
+    lugares: 'La Térmica, Sala Theatro, Velvet Club, The Club (Málaga) · Fotomatón Bar (Madrid) · Sala X (Sevilla) · Planta Baja (Granada)',
+    descripcion: 'Montaje audiovisual de videoclips.', descripcion_en: 'Audiovisual montage of music videos.' },
   ...RELLENO
 ];
-/* Campos de cada obra (los que falten salen como —):
-   titulo, cat, anio, colaboradores, herramientas, tiempo, lugar, descripcion
-   fotografía: camara, software, fotos: ['fotos/serie/1.jpg', …] (sin fotos: 5 huecos de ejemplo)
-   web: url (y urlTexto, lo que se ve en la barra); conColaboradores: true para mostrar ese campo
-   url: cualquier página que se pueda usar dentro del visor (webs, juegos de itch.io, entradas) · enlace + enlaceTexto: abrir fuera
-   video: dirección de inserción (YouTube, Google Drive…) · pronto: true para «Próximamente» · sonido: bandcamp (número del álbum)
-   entrada: enlace a una entrada de esta web */
 const FICHA = {                                                                // qué campos lleva cada categoría
-  fotografia: [['anio', 'Año'], ['camara', 'Cámara'], ['software', 'Software'], ['lugar', 'Lugar']],
-  web: [['anio', 'Año'], ['colaboradores', 'Colaboradores'], ['herramientas', 'Herramientas'], ['tiempo', 'Tiempo de creación']],
-  otras: [['anio', 'Año'], ['colaboradores', 'Colaboradores'], ['herramientas', 'Herramientas'], ['tiempo', 'Tiempo de creación'], ['lugar', 'Lugar']]
+  fotografia: ['anio', 'camara', 'software', 'lugar'],
+  web: ['anio', 'colaboradores', 'herramientas', 'tiempo'],
+  otras: ['anio', 'colaboradores', 'herramientas', 'tiempo', 'lugar']
 };
+function campos(o) {
+  return (FICHA[o.cat] || FICHA.otras)
+    .filter(k => !(o.sin || []).includes(k) && (k !== 'colaboradores' || o.cat !== 'web' || o.conColaboradores))
+    .map(k => (k === 'lugar' && o.lugares ? 'lugares' : k));
+}
 
 (() => {
   const gal = document.querySelector('.galaxy'), cv = gal.querySelector('canvas'), ctx = cv.getContext('2d');
@@ -275,7 +342,7 @@ const FICHA = {                                                                /
   // --- títulos y separadores
   const pieces = OBRAS.map((o, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'piece'; b.textContent = o.titulo; b.dataset.i = i;
-    b.setAttribute('aria-label', o.titulo + ' · ' + CATS[o.cat]); orbit.appendChild(b); return { el: b, o };
+    b.setAttribute('aria-label', o.titulo + ' · ' + CATS[o.cat]); b.lang = 'es'; orbit.appendChild(b); return { el: b, o };
   });
   const seps = [];
 
@@ -336,7 +403,7 @@ const FICHA = {                                                                /
     }
   }
   let dust = [], stars = [], inner = [];
-  const ALPHA = [0, .42, .56, .7, .85, 1];                                     // los mismos 5 niveles de brillo que los dibujos de la home
+  const ALPHA = [0, .2, .28, .36, .44, .52];                                   // 5 niveles de brillo a saltos, sin llegar nunca al blanco (los títulos destacan más)
   const twinkle = (s, t) => {                                                  // titileo a saltos, como las estrellas de Saturno y Estrellados
     if (reduce) return ALPHA[2];
     let v = 0.5 + 0.5 * Math.sin(t * s.sp + s.ph); v *= v;
@@ -421,18 +488,29 @@ const FICHA = {                                                                /
       const shown = o.urlTexto || o.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
       return `<div class="media w"><div class="bar"><i></i><i></i><i></i><span>${esc(shown)}</span></div><div class="scr"><iframe src="${esc(o.url)}" title="${esc(o.titulo)}"${inert}></iframe></div></div>`;
     }
-    if (o.video) return `<div class="media v embed"><iframe src="${esc(o.video)}" title="${esc(o.titulo)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen${inert}></iframe></div>`;
+    if (o.video) {
+      if (!full && o.poster) return `<div class="media v"><img class="poster" src="${esc(o.poster)}" alt="" onerror="this.remove()">${label}</div>`;
+      return `<div class="media v embed"><iframe src="${esc(o.video)}" title="${esc(o.titulo)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen${inert}></iframe></div>`;
+    }
+    if (o.itch) {                                                              // tarjeta del juego (itch.io no se deja insertar)
+      const btn = full ? `<a href="${esc(o.itch)}" target="_blank" rel="noopener">${t('itch')} ↗</a>` : '';
+      return `<div class="media v"><div class="game"><b>${esc(o.titulo)}</b>${o.plataformas ? `<i>${esc(o.plataformas)}</i>` : ''}${btn}</div></div>`;
+    }
+    if (o.youtube) {                                                           // canal con restricción de edad: tarjeta en vez de reproductor
+      const btn = full ? `<a href="${esc(o.youtube)}" target="_blank" rel="noopener">${t('youtube')} ↗</a>` : '';
+      return `<div class="media v"><div class="game vhs"><b>${esc(o.titulo)}</b><i>${esc(val(o, 'descripcion') || '')} ${esc(o.anio || '')}</i>${btn}</div></div>`;
+    }
     if (k === 'a' && o.bandcamp) {
       if (full) return `<div class="media a embed bc"><iframe src="https://bandcamp.com/EmbeddedPlayer/album=${o.bandcamp}/size=large/bgcol=0d0d0d/linkcol=ffffff/artwork=small/tracklist=true/transparent=true/" title="${esc(o.titulo)}" seamless></iframe></div>`;
-      return `<div class="media a"><div class="wave"><div class="album"><b>${esc(o.titulo)}</b>${esc(o.resumen || '')}</div></div><div class="ctrl"><b></b><s></s><span>0:00</span></div></div>`;
+      return `<div class="media a"><div class="wave"><div class="album"><b>${esc(o.titulo)}</b>${esc(val(o, 'resumen') || '')}</div></div><div class="ctrl"><b></b><s></s><span>0:00</span></div></div>`;
     }
     if (k === 'a') return `<div class="media a"><div class="wave">${label}</div><div class="ctrl"><b></b><s></s><span>0:00</span></div></div>`;
-    if (o.pronto) return `<div class="media v"><div class="game"><b>${esc(o.titulo)}</b>Próximamente</div></div>`;
+    if (o.pronto) return `<div class="media v"><div class="game"><b>${esc(o.titulo)}</b>${t('pronto')}</div></div>`;
     if (k === 'p') {
-      const n = nFotos(o), slide = j => o.fotos && o.fotos[j] ? `<img src="${esc(o.fotos[j])}" alt="${esc(o.titulo)} · ${j + 1}" draggable="false">` : `[ foto ${j + 1} / ${n} ]`;
+      const n = nFotos(o), slide = j => o.fotos && o.fotos[j] ? `<img src="${esc(o.fotos[j])}" alt="${esc(o.titulo)} · ${j + 1}" draggable="false">` : `[ ${t('foto')} ${j + 1} / ${n} ]`;
       if (!full) return `<div class="media p">${slide(0)}</div>`;
       return `<div class="media p carousel"><div class="slides">${Array.from({ length: n }, (_, j) => `<div class="slide${j ? '' : ' on'}">${slide(j)}</div>`).join('')}</div>` +
-        (n > 1 ? `<button class="arr prev" type="button" aria-label="Foto anterior">←</button><button class="arr next" type="button" aria-label="Foto siguiente">→</button>` : '') +
+        (n > 1 ? `<button class="arr prev" type="button" aria-label="${t('fotoAnt')}">←</button><button class="arr next" type="button" aria-label="${t('fotoSig')}">→</button>` : '') +
         `<div class="count">1 / ${n}</div></div>`;
     }
     return `<div class="media ${k}">${label}</div>`;
@@ -475,7 +553,7 @@ const FICHA = {                                                                /
       const m = prev.querySelector('.media.w');
       if (m) scaleWeb(m, 214, 214 / (16 / 10));
     }
-    prev.querySelector('.cap').innerHTML = `${esc(p.o.titulo)}<span>${CATS[p.o.cat]}${p.o.anio ? ' · ' + p.o.anio : ''}${p.o.cat === 'fotografia' ? ' · ' + nFotos(p.o) + ' fotos' : ''}</span>`;
+    prev.querySelector('.cap').innerHTML = `${esc(p.o.titulo)}<span>${CATS[p.o.cat]}${p.o.anio ? ' · ' + p.o.anio : ''}${p.o.cat === 'fotografia' ? ' · ' + nFotos(p.o) + ' ' + t('fotos') : ''}</span>`;
     placePreview(p); prev.classList.add('show');
   }
   let prevOf = null;
@@ -497,17 +575,21 @@ const FICHA = {                                                                /
   const viewer = document.querySelector('.viewer'), stage = viewer.querySelector('.stage'), info = viewer.querySelector('.info');
   const dash = v => v || '—';
   let opener = null;
+  let current = null;
+  function openViewerInfo(p) {
+    const o = p.o;
+    info.innerHTML = `<h2 lang="es">${esc(o.titulo)}</h2><dl>
+      <dt>${t('categoria')}</dt><dd>${CATS[o.cat]}</dd>
+      ${campos(o).map(k => `<dt>${t(k)}</dt><dd>${esc(dash(val(o, k)))}</dd>`).join('')}</dl>
+      <p class="desc"><span>${t('descripcion')}</span>${esc(dash(val(o, 'descripcion')))}</p>
+      ${o.entrada ? `<p class="links"><a href="${esc(o.entrada)}" target="_top">${t('entrada')}</a></p>` : ''}
+      ${o.enlace ? `<p class="links"><a href="${esc(o.enlace)}" target="_blank" rel="noopener">${t(o.enlaceTexto || 'fuera')} ↗</a></p>` : ''}`;
+  }
   function openViewer(p) {
-    hidePreview(); opener = p.el; target = 0;
+    hidePreview(); opener = p.el; target = 0; current = p;
     const o = p.o;
     stage.innerHTML = mediaHTML(o, true);
-    info.innerHTML = `<h2>${esc(o.titulo)}</h2><dl>
-      <dt>Categoría</dt><dd>${CATS[o.cat]}</dd>
-      ${(FICHA[o.cat] || FICHA.otras).filter(([k]) => k !== 'colaboradores' || o.cat !== 'web' || o.conColaboradores)
-        .map(([k, l]) => `<dt>${l}</dt><dd>${esc(dash(o[k]))}</dd>`).join('')}</dl>
-      <p class="desc"><span>Descripción</span>${esc(dash(o.descripcion))}</p>
-      ${o.entrada ? `<p class="links"><a href="${esc(o.entrada)}" target="_top">Ir a la entrada →</a></p>` : ''}
-      ${o.enlace ? `<p class="links"><a href="${esc(o.enlace)}" target="_blank" rel="noopener">${esc(o.enlaceTexto || 'Abrir en otra pestaña')} ↗</a></p>` : ''}`;
+    openViewerInfo(p);
     viewer.classList.add('open');
     sizeViewer();
     car = null; if (stage.querySelector('.carousel')) setupCarousel(stage.firstElementChild);
@@ -558,6 +640,26 @@ const FICHA = {                                                                /
     if (e.key === 'Escape') closeViewer();
     if (car && viewer.classList.contains('open') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); car.go(e.key === 'ArrowRight' ? 1 : -1); }
   });
+
+  // --- idioma
+  function applyLang() {
+    document.documentElement.lang = LANG;
+    document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+    document.querySelectorAll('[data-ta]').forEach(e => e.setAttribute('aria-label', t(e.dataset.ta)));
+    document.querySelectorAll('.intro-nav button').forEach(b => { b.textContent = CATS[b.dataset.cat]; });
+    document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === LANG ? 'true' : 'false'));
+    pieces.forEach(p => p.el.setAttribute('aria-label', p.o.titulo + ' · ' + CATS[p.o.cat]));
+    viewer.setAttribute('aria-label', t('obra'));
+    prevOf = null; if (hover) showPreview(hover);
+    if (current && viewer.classList.contains('open')) {                        // el visor abierto se vuelve a escribir en el otro idioma
+      const keep = stage.firstElementChild; openViewerInfo(current); if (keep && !keep.querySelector('iframe')) { stage.innerHTML = mediaHTML(current.o, true); sizeViewer(); if (stage.querySelector('.carousel')) setupCarousel(stage.firstElementChild); }
+    }
+  }
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
+    LANG = b.dataset.l; try { localStorage.setItem('vs-lang', LANG); } catch (e) {}
+    applyLang();
+  }));
+  applyLang();
 
   // --- categorías: resaltan sus títulos y dejan solo esos activos
   const cats = document.querySelectorAll('.intro-nav button');
