@@ -224,13 +224,13 @@ const T = {
   es: { universo: 'Mi universo de creaciones:', contacto: 'Contacto', textos: 'Textos:', ficcion: 'Ficción', reflexion: 'Reflexión', psicoeducacion: 'Psicoeducación',
         cerrar: 'Cerrar ×', categorias: 'Categorías', galaxia: 'Galaxia de obras', categoria: 'Categoría', descripcion: 'Descripción', pronto: 'Próximamente',
         foto: 'foto', fotos: 'fotos', fotoAnt: 'Foto anterior', fotoSig: 'Foto siguiente', dibujo1: 'dibujo', dibujos: 'dibujos', dibAnt: 'Dibujo anterior', dibSig: 'Dibujo siguiente', entrada: 'Ir a la entrada →', fuera: 'Abrir en otra pestaña',
-        itch: 'Descargar en itch.io', itchAbrir: 'Abrir en itch.io', bandcamp: 'Abrir en Bandcamp', youtube: 'Ver en YouTube', obra: 'Obra',
+        itch: 'Descargar en itch.io', itchAbrir: 'Abrir en itch.io', abrir: 'Abrir', bandcamp: 'Abrir en Bandcamp', youtube: 'Ver en YouTube', obra: 'Obra',
         anio: 'Año', camara: 'Cámara', software: 'Software', lugar: 'Lugar', lugares: 'Lugares', colaboradores: 'Colaboradores', instrumentos: 'Instrumentos', herramientas: 'Herramientas', tiempo: 'Tiempo de creación',
         obras: 'En construcción', meta: 'Portfolio — Violeta Sarabia' },
   en: { universo: 'My universe of creations:', contacto: 'Contact', textos: 'Writing:', ficcion: 'Fiction', reflexion: 'Reflection', psicoeducacion: 'Psychoeducation',
         cerrar: 'Close ×', categorias: 'Categories', galaxia: 'Galaxy of works', categoria: 'Category', descripcion: 'Description', pronto: 'Coming soon',
         foto: 'photo', fotos: 'photos', fotoAnt: 'Previous photo', fotoSig: 'Next photo', dibujo1: 'drawing', dibujos: 'drawings', dibAnt: 'Previous drawing', dibSig: 'Next drawing', entrada: 'Go to the post →', fuera: 'Open in a new tab',
-        itch: 'Download on itch.io', itchAbrir: 'Open on itch.io', bandcamp: 'Open on Bandcamp', youtube: 'Watch on YouTube', obra: 'Work',
+        itch: 'Download on itch.io', itchAbrir: 'Open on itch.io', abrir: 'Open', bandcamp: 'Open on Bandcamp', youtube: 'Watch on YouTube', obra: 'Work',
         anio: 'Year', camara: 'Camera', software: 'Software', lugar: 'Place', lugares: 'Places', colaboradores: 'Collaborators', instrumentos: 'Instruments', herramientas: 'Tools', tiempo: 'Time to make',
         obras: 'Under construction', meta: 'Portfolio — Violeta Sarabia' }
 };
@@ -249,20 +249,24 @@ const val = (o, k) => (LANG === 'en' && o[k + '_en']) || o[k];                //
    web / entradas: url (se usa dentro del visor) y urlTexto (lo que se ve en la barra)
    videojuegos: itch (página del juego), plataformas · pronto: true para «Próximamente»
    audiovisual: video (dirección para insertar) o, si no se puede insertar, tarjeta con enlace; poster: imagen de la vista previa
-   sonido: bandcamp (número del álbum) · enlace + enlaceTexto: abrir fuera · entrada: entrada de esta web */
+   sonido: bandcamp (número del álbum) · enlace + enlaceTexto: abrir fuera · entrada: entrada de esta web
+   web: enlace + enlaceWeb: bajo la descripción sale «Abrir dominio ↗» */
 const OBRAS = [
   /* WEB: al abrirlas se pueden usar dentro del visor */
   { titulo: 'I Need Space', cat: 'web', url: 'https://ineedspace.violetasarabia.com', anio: '2026',
+    enlace: 'https://ineedspace.violetasarabia.com', enlaceWeb: 'ineedspace.violetasarabia.com',
     herramientas: 'HTML, CSS, JavaScript, Three.js, Claude',
     tiempo: '4 fines de semana (en construcción)', tiempo_en: '4 weekends (under construction)',
     descripcion: 'Web divulgativa e interactiva sobre ciencia y cultura espacial.',
     descripcion_en: 'Interactive outreach website about space science and culture.' },
   { titulo: 'Violeta Sarabia', cat: 'web', url: 'index.html', urlTexto: 'violetasarabia.com', anio: '2026', yo: true,
+    enlace: 'https://violetasarabia.com', enlaceWeb: 'violetasarabia.com',
     herramientas: 'HTML, CSS, JavaScript, Claude',
     tiempo: '8 fines de semana (en construcción)', tiempo_en: '8 weekends (under construction)',
     descripcion: 'El primer blog en el que hasta las imágenes están hechas con texto. Entra en Portfolio una vez, y otra, y otra...',
     descripcion_en: 'The first blog where even the images are made of text. Go into Portfolio once, and again, and again...' },
   { titulo: 'Colectivo Pepita', cat: 'web', url: 'https://colectivopepita.org/', conColaboradores: true, anio: '2026',
+    enlace: 'https://colectivopepita.org', enlaceWeb: 'colectivopepita.org',
     colaboradores: 'Carlos Vivar', herramientas: 'HTML, Claude', tiempo: 'Una tarde', tiempo_en: 'One afternoon',
     descripcion: 'Landing page interactiva con animaciones, curiosidades y tarjetas informativas.',
     descripcion_en: 'Interactive landing page with animations, fun facts and info cards.' },
@@ -634,7 +638,7 @@ function campos(o) {
       ${campos(o).map(k => `<dt>${t(k)}</dt><dd>${esc(dash(val(o, k)))}</dd>`).join('')}</dl>
       <p class="desc"><span>${t('descripcion')}</span>${esc(dash(val(o, 'descripcion')))}</p>
       ${o.entrada ? `<p class="links"><a href="${esc(o.entrada)}" target="_top">${t('entrada')}</a></p>` : ''}
-      ${o.enlace ? `<p class="links"><a href="${esc(o.enlace)}" target="_blank" rel="noopener">${t(o.enlaceTexto || 'fuera')} ↗</a></p>` : ''}`;
+      ${o.enlace ? `<p class="links"><a href="${esc(o.enlace)}" target="_blank" rel="noopener">${o.enlaceWeb ? t('abrir') + ' ' + esc(o.enlaceWeb) : t(o.enlaceTexto || 'fuera')} ↗</a></p>` : ''}`;
   }
   function openViewer(p) {
     hidePreview(); opener = p.el; target = 0; current = p;
