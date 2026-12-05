@@ -138,6 +138,8 @@ footer{
   color:var(--muted);font-size:13px;position:relative;z-index:3;background:var(--bg)
 }
 .footer-copy{justify-self:start}
+footer a,footer span,footer nav{font-size:inherit}                           /* todo el pie al mismo tamaño que el copyright */
+.footer-links>span{color:var(--fg)}                                         /* «Textos:» en blanco */
 .footer-mid{justify-self:center;transition:color .2s}
 .footer-mid:hover{color:var(--fg)}
 .footer-links{justify-self:end;display:flex;flex-wrap:wrap;gap:18px}
@@ -174,10 +176,11 @@ footer{
     <p data-t="universo">Mi universo de creaciones:</p>
     <nav class="intro-nav" aria-label="Categorías" data-ta="categorias">
       <button type="button" data-cat="sonido" aria-pressed="false">Sonido</button>
-      <button type="button" data-cat="fotografia" aria-pressed="false">Fotografía</button>
       <button type="button" data-cat="web" aria-pressed="false">Web</button>
-      <button type="button" data-cat="videojuegos" aria-pressed="false">Videojuegos</button>
       <button type="button" data-cat="audiovisual" aria-pressed="false">Audiovisual</button>
+      <button type="button" data-cat="videojuegos" aria-pressed="false">Videojuegos</button>
+      <button type="button" data-cat="dibujo" aria-pressed="false">Dibujo</button>
+      <button type="button" data-cat="fotografia" aria-pressed="false">Fotografía</button>
     </nav>
   </div>
   <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" lang="es">ES</button><span>·</span><button type="button" data-l="en" lang="en">EN</button></div>
@@ -216,21 +219,21 @@ let LANG = (() => { try { const q = new URLSearchParams(location.search).get('la
 const T = {
   es: { universo: 'Mi universo de creaciones:', contacto: 'Contacto', textos: 'Textos:', ficcion: 'Ficción', reflexion: 'Reflexión', psicoeducacion: 'Psicoeducación',
         cerrar: 'Cerrar ×', categorias: 'Categorías', galaxia: 'Galaxia de obras', categoria: 'Categoría', descripcion: 'Descripción', pronto: 'Próximamente',
-        foto: 'foto', fotos: 'fotos', fotoAnt: 'Foto anterior', fotoSig: 'Foto siguiente', entrada: 'Ir a la entrada →', fuera: 'Abrir en otra pestaña',
+        foto: 'foto', fotos: 'fotos', fotoAnt: 'Foto anterior', fotoSig: 'Foto siguiente', dibujo1: 'dibujo', dibujos: 'dibujos', dibAnt: 'Dibujo anterior', dibSig: 'Dibujo siguiente', entrada: 'Ir a la entrada →', fuera: 'Abrir en otra pestaña',
         itch: 'Descargar en itch.io', itchAbrir: 'Abrir en itch.io', bandcamp: 'Abrir en Bandcamp', youtube: 'Ver en YouTube', obra: 'Obra',
         anio: 'Año', camara: 'Cámara', software: 'Software', lugar: 'Lugar', lugares: 'Lugares', colaboradores: 'Colaboradores', herramientas: 'Herramientas', tiempo: 'Tiempo de creación',
         meta: 'Portfolio — Violeta Sarabia' },
   en: { universo: 'My universe of creations:', contacto: 'Contact', textos: 'Writing:', ficcion: 'Fiction', reflexion: 'Reflection', psicoeducacion: 'Psychoeducation',
         cerrar: 'Close ×', categorias: 'Categories', galaxia: 'Galaxy of works', categoria: 'Category', descripcion: 'Description', pronto: 'Coming soon',
-        foto: 'photo', fotos: 'photos', fotoAnt: 'Previous photo', fotoSig: 'Next photo', entrada: 'Go to the post →', fuera: 'Open in a new tab',
+        foto: 'photo', fotos: 'photos', fotoAnt: 'Previous photo', fotoSig: 'Next photo', dibujo1: 'drawing', dibujos: 'drawings', dibAnt: 'Previous drawing', dibSig: 'Next drawing', entrada: 'Go to the post →', fuera: 'Open in a new tab',
         itch: 'Download on itch.io', itchAbrir: 'Open on itch.io', bandcamp: 'Open on Bandcamp', youtube: 'Watch on YouTube', obra: 'Work',
         anio: 'Year', camara: 'Camera', software: 'Software', lugar: 'Place', lugares: 'Places', colaboradores: 'Collaborators', herramientas: 'Tools', tiempo: 'Time to make',
         meta: 'Portfolio — Violeta Sarabia' }
 };
 const t = k => T[LANG][k] || T.es[k] || k;
 const CATS_I18N = {
-  es: { sonido: 'Sonido', fotografia: 'Fotografía', web: 'Web', videojuegos: 'Videojuegos', audiovisual: 'Audiovisual' },
-  en: { sonido: 'Sound', fotografia: 'Photography', web: 'Web', videojuegos: 'Video games', audiovisual: 'Audiovisual' }
+  es: { sonido: 'Sonido', web: 'Web', audiovisual: 'Audiovisual', videojuegos: 'Videojuegos', dibujo: 'Dibujo', fotografia: 'Fotografía' },
+  en: { sonido: 'Sound', web: 'Web', audiovisual: 'Audiovisual', videojuegos: 'Video games', dibujo: 'Drawing', fotografia: 'Photography' }
 };
 const CATS = new Proxy({}, { get: (_, k) => CATS_I18N[LANG][k] });
 const val = (o, k) => (LANG === 'en' && o[k + '_en']) || o[k];                // cada campo puede llevar su versión en inglés: campo_en
@@ -238,17 +241,17 @@ const val = (o, k) => (LANG === 'en' && o[k + '_en']) || o[k];                //
 /* ===== OBRAS =====
    Campos (los que falten salen como —): titulo, cat, anio, colaboradores, herramientas, tiempo, lugar (o lugares), descripcion
    y su versión en inglés añadiendo _en (descripcion_en, tiempo_en…). sin: ['campo', …] quita campos de la ficha.
-   fotografía: camara, software, fotos: ['fotos/serie/1.jpg', …] (sin fotos: 5 huecos de ejemplo)
+   fotografía y dibujo: fotos: ['fotos/serie/1.jpg', …] (sin imágenes: 5 huecos de ejemplo) · fotografía: camara, software
    web / entradas: url (se usa dentro del visor) y urlTexto (lo que se ve en la barra)
    videojuegos: itch (página del juego), plataformas · pronto: true para «Próximamente»
    audiovisual: video (dirección para insertar) o, si no se puede insertar, tarjeta con enlace; poster: imagen de la vista previa
    sonido: bandcamp (número del álbum) · enlace + enlaceTexto: abrir fuera · entrada: entrada de esta web */
 const RELLENO = [                                                             // títulos de relleno: se van sustituyendo por obras reales
-  'Lorem ipsum', 'Dolor sit', 'Amet', 'Consectetur', 'Adipiscing elit', 'Sed do', 'Eiusmod', 'Tempor incididunt',
-  'Ut labore', 'Et dolore', 'Magna aliqua', 'Ut enim', 'Ad minim', 'Veniam', 'Quis nostrud', 'Exercitation',
-  'Ullamco', 'Laboris nisi', 'Aliquip', 'Ex ea commodo', 'Consequat', 'Duis aute', 'Irure dolor', 'Reprehenderit',
-  'Voluptate'
-].map((t, i) => ({ titulo: t, cat: ['sonido', 'fotografia', 'audiovisual'][(i * 2 + (i >> 2)) % 3] }));
+  ['Lorem ipsum', 'sonido'], ['Amet', 'fotografia'], ['Consectetur', 'sonido'], ['Adipiscing elit', 'sonido'],
+  ['Eiusmod', 'fotografia'], ['Tempor incididunt', 'sonido'], ['Ut labore', 'sonido'], ['Magna aliqua', 'fotografia'],
+  ['Ut enim', 'sonido'], ['Ad minim', 'sonido'], ['Quis nostrud', 'fotografia'], ['Exercitation', 'sonido'],
+  ['Ullamco', 'sonido'], ['Aliquip', 'fotografia'], ['Ex ea commodo', 'sonido']
+].map(([titulo, cat]) => ({ titulo, cat }));
 const OBRAS = [
   /* WEB: al abrirlas se pueden usar dentro del visor */
   { titulo: 'I Need Space', cat: 'web', url: 'https://ineedspace.violetasarabia.com', anio: '2026',
@@ -295,6 +298,8 @@ const OBRAS = [
     anio: '2026', sin: ['colaboradores', 'lugar'], herramientas: 'Ableton, AI voice', tiempo: '40 h',
     descripcion: 'Escritura creativa de una ficción sonora imitando el estilo de Cuarto Milenio, sintetizando la voz de Íker Jiménez mediante IA. Composición musical y sonidos de creación propia.',
     descripcion_en: 'Creative writing of an audio fiction in the style of Cuarto Milenio, with Íker Jiménez’s voice synthesised by AI. Original music and sound design.' },
+  { titulo: 'Parque', cat: 'sonido' },
+  { titulo: 'Máquina Baja', cat: 'sonido' },
   { titulo: 'Eco', cat: 'sonido', anio: '2025', herramientas: 'Ableton',
     video: 'https://drive.google.com/file/d/10HUEtiEmqqS3dIQyNniv3meGxoinQGPu/preview',
     poster: 'https://drive.google.com/thumbnail?id=10HUEtiEmqqS3dIQyNniv3meGxoinQGPu&sz=w800',
@@ -306,6 +311,9 @@ const OBRAS = [
   { titulo: 'Auto-retratos', cat: 'fotografia' },
   { titulo: 'Abstracción a las cuatro ruedas', cat: 'fotografia' },
   { titulo: 'Personas', cat: 'fotografia' },
+  /* DIBUJO (de momento, 5 huecos por serie) */
+  { titulo: 'Robots', cat: 'dibujo' },
+  { titulo: 'Sci-Fi', cat: 'dibujo' },
   /* AUDIOVISUAL */
   { titulo: 'Tiovivo (película)', cat: 'audiovisual', video: 'https://drive.google.com/file/d/13cRvRNY-Dso9aHQpNNshL9IyHpqIerVw/preview',
     poster: 'https://drive.google.com/thumbnail?id=13cRvRNY-Dso9aHQpNNshL9IyHpqIerVw&sz=w800', anio: '2024', sin: ['colaboradores'],
@@ -320,6 +328,7 @@ const OBRAS = [
 ];
 const FICHA = {                                                                // qué campos lleva cada categoría
   fotografia: ['anio', 'camara', 'software', 'lugar'],
+  dibujo: ['anio', 'herramientas', 'tiempo'],
   web: ['anio', 'colaboradores', 'herramientas', 'tiempo'],
   otras: ['anio', 'colaboradores', 'herramientas', 'tiempo', 'lugar']
 };
@@ -481,8 +490,9 @@ function campos(o) {
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const nFotos = o => (o.fotos && o.fotos.length) || 5;
   function mediaHTML(o, full) {                                                // full: en el visor (webs navegables, carrusel de fotos…)
-    const k = { sonido: 'a', fotografia: 'p', web: 'w', videojuegos: 'v', audiovisual: 'v' }[o.cat];
-    const label = { sonido: '[ audio ]', fotografia: '[ foto ]', web: '[ web ]', videojuegos: '[ juego ]', audiovisual: '[ vídeo ]' }[o.cat];
+    const k = { sonido: 'a', fotografia: 'p', dibujo: 'p', web: 'w', videojuegos: 'v', audiovisual: 'v' }[o.cat];
+    const label = { sonido: '[ audio ]', fotografia: '[ foto ]', dibujo: '[ dibujo ]', web: '[ web ]', videojuegos: '[ juego ]', audiovisual: '[ vídeo ]' }[o.cat];
+    const dib = o.cat === 'dibujo';
     const inert = full ? '' : ' tabindex="-1" aria-hidden="true"';
     if (o.url) {                                                               // webs, juegos de itch.io y entradas: la página de verdad, en un marco de navegador
       const shown = o.urlTexto || o.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
@@ -507,10 +517,10 @@ function campos(o) {
     if (k === 'a') return `<div class="media a"><div class="wave">${label}</div><div class="ctrl"><b></b><s></s><span>0:00</span></div></div>`;
     if (o.pronto) return `<div class="media v"><div class="game"><b>${esc(o.titulo)}</b>${t('pronto')}</div></div>`;
     if (k === 'p') {
-      const n = nFotos(o), slide = j => o.fotos && o.fotos[j] ? `<img src="${esc(o.fotos[j])}" alt="${esc(o.titulo)} · ${j + 1}" draggable="false">` : `[ ${t('foto')} ${j + 1} / ${n} ]`;
+      const n = nFotos(o), slide = j => o.fotos && o.fotos[j] ? `<img src="${esc(o.fotos[j])}" alt="${esc(o.titulo)} · ${j + 1}" draggable="false">` : `[ ${t(dib ? 'dibujo1' : 'foto')} ${j + 1} / ${n} ]`;
       if (!full) return `<div class="media p">${slide(0)}</div>`;
       return `<div class="media p carousel"><div class="slides">${Array.from({ length: n }, (_, j) => `<div class="slide${j ? '' : ' on'}">${slide(j)}</div>`).join('')}</div>` +
-        (n > 1 ? `<button class="arr prev" type="button" aria-label="${t('fotoAnt')}">←</button><button class="arr next" type="button" aria-label="${t('fotoSig')}">→</button>` : '') +
+        (n > 1 ? `<button class="arr prev" type="button" aria-label="${t(dib ? 'dibAnt' : 'fotoAnt')}">←</button><button class="arr next" type="button" aria-label="${t(dib ? 'dibSig' : 'fotoSig')}">→</button>` : '') +
         `<div class="count">1 / ${n}</div></div>`;
     }
     return `<div class="media ${k}">${label}</div>`;
@@ -553,7 +563,7 @@ function campos(o) {
       const m = prev.querySelector('.media.w');
       if (m) scaleWeb(m, 214, 214 / (16 / 10));
     }
-    prev.querySelector('.cap').innerHTML = `${esc(p.o.titulo)}<span>${CATS[p.o.cat]}${p.o.anio ? ' · ' + p.o.anio : ''}${p.o.cat === 'fotografia' ? ' · ' + nFotos(p.o) + ' ' + t('fotos') : ''}</span>`;
+    prev.querySelector('.cap').innerHTML = `${esc(p.o.titulo)}<span>${CATS[p.o.cat]}${p.o.anio ? ' · ' + p.o.anio : ''}${p.o.cat === 'fotografia' || p.o.cat === 'dibujo' ? ' · ' + nFotos(p.o) + ' ' + t(p.o.cat === 'dibujo' ? 'dibujos' : 'fotos') : ''}</span>`;
     placePreview(p); prev.classList.add('show');
   }
   let prevOf = null;
