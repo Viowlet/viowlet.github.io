@@ -251,6 +251,12 @@ const val = (o, k) => (LANG === 'en' && o[k + '_en']) || o[k];                //
    audiovisual: video (dirección para insertar) o, si no se puede insertar, tarjeta con enlace; poster: imagen de la vista previa
    sonido: bandcamp (número del álbum) · enlace + enlaceTexto: abrir fuera · entrada: entrada de esta web
    web: enlace + enlaceWeb: bajo la descripción sale «Abrir dominio ↗» */
+// datos comunes a todas las series de dibujo
+const DIBUJO = {
+  herramientas: 'Bolígrafos de precisión Sakura 005, 05, 1 (tinta)', herramientas_en: 'Sakura precision pens 005, 05, 1 (ink)',
+  tiempo: '10-20h por dibujo', tiempo_en: '10-20h per drawing',
+  descripcion: 'Técnica de puntillismo y texturizado.', descripcion_en: 'Stippling and texturing technique.'
+};
 const OBRAS = [
   /* WEB: al abrirlas se pueden usar dentro del visor */
   { titulo: 'I Need Space', cat: 'web', url: 'https://ineedspace.violetasarabia.com', anio: '2026',
@@ -326,13 +332,13 @@ const OBRAS = [
     fotos: ['portfolio/fotos/national-geographic/01.jpg', 'portfolio/fotos/national-geographic/02.jpg', 'portfolio/fotos/national-geographic/03.jpg', 'portfolio/fotos/national-geographic/04.jpg', 'portfolio/fotos/national-geographic/05.jpg', 'portfolio/fotos/national-geographic/06.jpg', 'portfolio/fotos/national-geographic/07.jpg', 'portfolio/fotos/national-geographic/08.jpg', 'portfolio/fotos/national-geographic/09.jpg', 'portfolio/fotos/national-geographic/10.jpg', 'portfolio/fotos/national-geographic/11.jpg'],
     ars: [0.75, 1.4995, 0.6669, 1.4995, 1.4995, 1.4995, 0.6669, 0.7756, 0.6669, 0.6669, 0.6669] },
   /* DIBUJO */
-  { titulo: 'Robots', cat: 'dibujo', preview: 'portfolio/preview/robots.jpg',
+  { titulo: 'Robots', cat: 'dibujo', ...DIBUJO, preview: 'portfolio/preview/robots.jpg',
     fotos: ['portfolio/dibujos/robots/01.jpg', 'portfolio/dibujos/robots/02.jpg', 'portfolio/dibujos/robots/03.jpg', 'portfolio/dibujos/robots/04.jpg', 'portfolio/dibujos/robots/05.jpg'],
     ars: [0.7069, 0.7269, 1.0, 0.75, 0.7262] },
-  { titulo: 'Sci-Fi', cat: 'dibujo', preview: 'portfolio/preview/scifi.jpg',
+  { titulo: 'Sci-Fi', cat: 'dibujo', ...DIBUJO, preview: 'portfolio/preview/scifi.jpg',
     fotos: ['portfolio/dibujos/scifi/01.jpg', 'portfolio/dibujos/scifi/02.jpg', 'portfolio/dibujos/scifi/03.jpg', 'portfolio/dibujos/scifi/04.jpg', 'portfolio/dibujos/scifi/05.jpg', 'portfolio/dibujos/scifi/06.jpg', 'portfolio/dibujos/scifi/07.jpg', 'portfolio/dibujos/scifi/08.jpg', 'portfolio/dibujos/scifi/09.jpg'],
     ars: [0.7612, 1.0009, 0.6969, 0.8, 0.8, 0.8, 1.3333, 0.7069, 1.0] },
-  { titulo: 'Asia', cat: 'dibujo', preview: 'portfolio/preview/asia.jpg',
+  { titulo: 'Asia', cat: 'dibujo', ...DIBUJO, preview: 'portfolio/preview/asia.jpg',
     fotos: ['portfolio/dibujos/asia/01.jpg', 'portfolio/dibujos/asia/02.jpg'],
     ars: [1.0, 1.0] },
   /* AUDIOVISUAL */
@@ -353,7 +359,7 @@ const OBRAS = [
 OBRAS.forEach(o => { o.enObras = Object.keys(o).every(k => k === 'titulo' || k === 'cat'); });
 const FICHA = {                                                                // qué campos lleva cada categoría
   fotografia: ['anio', 'camara', 'software', 'lugar'],
-  dibujo: ['anio', 'herramientas', 'tiempo'],
+  dibujo: ['herramientas', 'tiempo'],
   web: ['anio', 'colaboradores', 'herramientas', 'tiempo'],
   otras: ['anio', 'colaboradores', 'herramientas', 'tiempo', 'lugar']
 };
