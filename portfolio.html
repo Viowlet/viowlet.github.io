@@ -368,6 +368,23 @@ const OBRAS = [
     descripcion_en: 'Short story awarded at the Andalusian competition Málaga Crea 2015 with the First Prize in Literature in the Short Fiction category and the Special New Technologies Award.' }
 ];
 // obras de las que aún no hay datos: dentro se ve «En construcción»
+/* ===== ORDEN EN LA GALAXIA =====
+   Los títulos se reparten alternando los dos brazos (1º brazo A, 2º brazo B, 3º brazo A…), del centro hacia fuera.
+   Para mover un título, cámbialo de sitio en esta lista (cambiar dos de sitio del mismo brazo los intercambia).
+   Los títulos que no estén aquí van al final. */
+const GALAXIA = [
+  'I Need Space', 'Violeta Sarabia',
+  'Colectivo Pepita', 'National Geographic',
+  'Disforia', 'Me reparto la caja',
+  'Deception', 'Abstracción a las cuatro ruedas',
+  'La nave del misterio', 'Tiovivo (música)',
+  'Auto-retratos', 'Eco',
+  'Personas', 'Dear Tester',
+  'Robots', 'Sci-Fi',
+  'Asia', 'Tiovivo (película)',
+  'Leño y Palmera', 'Emitir a un receptor'
+];
+{ const pos = o => { const i = GALAXIA.indexOf(o.titulo); return i < 0 ? 999 + OBRAS.indexOf(o) : i; }; const orden = new Map(OBRAS.map(o => [o, pos(o)])); OBRAS.sort((x, y) => orden.get(x) - orden.get(y)); }
 OBRAS.forEach(o => { o.enObras = Object.keys(o).every(k => k === 'titulo' || k === 'cat'); });
 const FICHA = {                                                                // qué campos lleva cada categoría
   fotografia: ['anio', 'camara', 'software', 'lugar'],
