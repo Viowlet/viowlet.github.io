@@ -375,7 +375,9 @@ function campos(o) {
   const gal = document.querySelector('.galaxy'), cv = gal.querySelector('canvas'), ctx = cv.getContext('2d');
   const orbit = gal.querySelector('.orbit'), prev = gal.querySelector('.preview');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const canHover = matchMedia('(hover: hover)').matches;
+  let lastPointer = 'mouse';                                                  // lo que se acaba de usar: ratón, dedo o teclado (no lo que «dice» el equipo,
+  addEventListener('pointerdown', e => { lastPointer = e.pointerType; }, true); //  que en portátiles con pantalla táctil puede ocultar las vistas previas)
+  addEventListener('keydown', () => { lastPointer = 'key'; }, true);
   const TAU = Math.PI * 2, B = 0.2, R0 = 0.16, SQ = 0.56, TILT = -0.18;
   let tilt = TILT, vertical = false, ARMS = 2;   // espiral logarítmica, apaisada e inclinada
   const SWAY = 0.13, PERIOD = 46;                                                         // la galaxia se balancea despacio (±7°, ida y vuelta en 46 s)
@@ -607,7 +609,6 @@ function campos(o) {
     prev.style.left = x + 'px'; prev.style.top = y + 'px';
   }
   function showPreview(p) {
-    if (!canHover) return;
     hover = p; target = 0.05;
     if (prevOf !== p) {                                                        // (si es la misma obra, no se vuelve a cargar)
       prevOf = p; prev.querySelector('.card').innerHTML = mediaHTML(p.o, false);
@@ -625,9 +626,9 @@ function campos(o) {
   }
   function hidePreview() { hover = null; target = 1; prev.classList.remove('show'); }
   pieces.forEach(p => {
-    p.el.addEventListener('mouseenter', () => showPreview(p));
-    p.el.addEventListener('mouseleave', hidePreview);
-    p.el.addEventListener('focus', () => showPreview(p));
+    p.el.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') showPreview(p); });   // con el dedo no hay vista previa: se abre directamente
+    p.el.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hidePreview(); });
+    p.el.addEventListener('focus', () => { if (lastPointer !== 'touch') showPreview(p); });
     p.el.addEventListener('blur', hidePreview);
     p.el.addEventListener('click', () => openViewer(p));
   });
