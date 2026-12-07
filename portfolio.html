@@ -108,7 +108,8 @@ body.filter .sep{opacity:.25}
 .media .album b{font-weight:400;font-size:18px;color:var(--fg)}
 .media.embed{place-items:stretch}
 .media.img{display:block;aspect-ratio:auto;background:none;border:0}
-.media.dib{display:block;aspect-ratio:327/265;background:#0b0b0b}                   /* dibujo de texto animado de la portada (vista previa) */
+.media.dib{display:block;aspect-ratio:327/265;background:#0b0b0b}
+.media.pronto b{position:absolute;inset:0;display:grid;place-items:center;font-weight:400;font-size:26px;color:#fff;text-shadow:0 0 14px rgba(0,0,0,.95),0 0 4px #000}   /* «Próximamente» sobre la imagen */                   /* dibujo de texto animado de la portada (vista previa) */
 .media.img img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain}
 .viewer .stage .media.img img{height:100%;max-height:none}
 .media.embed iframe{width:100%;height:100%;border:0;display:block}
@@ -304,6 +305,7 @@ const OBRAS = [
     descripcion: 'Hecho en la 18.ª Málaga Jam, donde ganamos el premio al mejor diseño visual. Fui la encargada de elaborar el tráiler del juego.',
     descripcion_en: 'Made at the 18th Málaga Jam, where we won the award for best visual design. I was in charge of making the game’s trailer.' },
   { titulo: 'Deception', cat: 'videojuegos', pronto: true, anio: '2026-27', sin: ['tiempo'],
+    preview: 'portfolio/preview/Deception.jpg', detalle: 'portfolio/detail/Deception.jpg', detalleAR: 1024 / 576,
     colaboradores: 'Anna Morales (sizematters), Carlos Vivar, Marta Josa', herramientas: 'Godot, Ableton, Claude',
     lugar: 'Base Gabriel de Castilla (isla Decepción, Antártida)', lugar_en: 'Gabriel de Castilla Base (Deception Island, Antarctica)',
     descripcion: 'Proyecto transmedia seleccionado en la convocatoria de medios del Ministerio de Ciencia para la Campaña Antártica Española 2026-27.',
@@ -584,6 +586,7 @@ function campos(o) {
     const inert = full ? '' : ' tabindex="-1" aria-hidden="true"';
     if (o.enObras) return `<div class="media v"><div class="game"><b>${esc(o.titulo)}</b>${t('obras')}</div></div>`;
     if (!full && o.previewDibujo) return `<div class="media dib" data-dibujo="${esc(o.previewDibujo)}"></div>`;   // vista previa: el dibujo animado de la portada
+    if (!full && o.preview && o.pronto) return `<div class="media img pronto"><img src="${esc(o.preview)}" alt="" draggable="false"><b>${t('pronto')}</b></div>`;
     if (!full && o.preview) return `<div class="media img"><img src="${esc(o.preview)}" alt="" draggable="false"></div>`;          // vista previa: su imagen
     if (!full && o.videoPreview) return `<div class="media v embed"><iframe src="${esc(o.videoPreview)}" title="${esc(o.titulo)}" allow="autoplay; encrypted-media"${inert}></iframe></div>`;
     if (full && o.detalle) return `<div class="media img det" data-ar="${o.detalleAR || 16 / 9}"><img src="${esc(o.detalle)}" alt="${esc(o.titulo)}" draggable="false"></div>`;
