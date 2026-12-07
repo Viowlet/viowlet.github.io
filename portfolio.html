@@ -241,10 +241,12 @@ const CATS_I18N = {
   en: { sonido: 'Sound', web: 'Web', audiovisual: 'Audiovisual', videojuegos: 'Video games', dibujo: 'Drawing', fotografia: 'Photography', escritura: 'Writing' }
 };
 const CATS = new Proxy({}, { get: (_, k) => CATS_I18N[LANG][k] });
+const enCat = (o, c) => o.cat === c || (o.tambien || []).includes(c);       // categoría principal + las de «tambien»
+const catsDe = o => [o.cat, ...(o.tambien || [])].map(c => CATS[c]).join(', ');
 const val = (o, k) => (LANG === 'en' && o[k + '_en']) || o[k];                // cada campo puede llevar su versión en inglés: campo_en
 
 /* ===== OBRAS =====
-   Campos (los que falten salen como —): titulo, cat, anio, colaboradores, herramientas, tiempo, lugar (o lugares), descripcion
+   Campos (los que falten salen como —): titulo, cat (y tambien: ['otra', …] si se resalta en más categorías), anio, colaboradores, herramientas, tiempo, lugar (o lugares), descripcion
    y su versión en inglés añadiendo _en (descripcion_en, tiempo_en…). sin: ['campo', …] quita campos de la ficha.
    fotografía y dibujo: fotos: ['fotos/serie/1.jpg', …] (sin imágenes: 5 huecos de ejemplo) · fotografía: camara, software
    web / entradas: url (se usa dentro del visor) y urlTexto (lo que se ve en la barra)
@@ -310,7 +312,8 @@ const OBRAS = [
     tiempo: '2023-2024', lugar: 'Málaga', resumen: '21 pistas · 33 min', resumen_en: '21 tracks · 33 min',
     descripcion: 'Banda sonora original de Tiovivo, mi primer mediometraje, que suelo tocar en directo durante la proyección. Se ha proyectado en el Museo Ruso de Málaga (Moments Festival), en el Contenedor Cultural de la UMA y en el Aula Magna de la Facultad de Comunicación de la UMA, dentro del ciclo Cinema Sideral.',
     descripcion_en: 'Original soundtrack for Tiovivo, my first medium-length film, which I usually play live during screenings. It has been screened at the Museo Ruso de Málaga (Moments Festival), the Contenedor Cultural of the University of Málaga and the Aula Magna of its Faculty of Communication, as part of the Cinema Sideral series.' },
-  { titulo: 'La nave del misterio', cat: 'sonido', url: 'entries/la-nave-del-misterio.html', urlTexto: 'violetasarabia.com/entries/la-nave-del-misterio', entrada: 'entries/la-nave-del-misterio.html',
+  { titulo: 'La nave del misterio', cat: 'sonido', tambien: ['escritura'], url: 'entries/la-nave-del-misterio.html', urlTexto: 'violetasarabia.com/entries/la-nave-del-misterio',
+    enlace: 'entries/la-nave-del-misterio.html', enlaceTexto: 'abrirEntrada',
     anio: '2026', sin: ['colaboradores', 'lugar'], herramientas: 'Ableton, AI voice', tiempo: '40 h', preview: 'portfolio/preview/NaveMisterio.jpg',
     descripcion: 'Escritura creativa de una ficción sonora imitando el estilo de Cuarto Milenio, sintetizando la voz de Íker Jiménez mediante IA. Composición musical y sonidos de creación propia.',
     descripcion_en: 'Creative writing of an audio fiction in the style of Cuarto Milenio, with Íker Jiménez’s voice synthesised by AI. Original music and sound design.' },
@@ -395,7 +398,7 @@ function campos(o) {
   // --- títulos y separadores
   const pieces = OBRAS.map((o, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'piece'; b.textContent = o.titulo; b.dataset.i = i;
-    b.setAttribute('aria-label', o.titulo + ' · ' + CATS[o.cat]); b.lang = 'es'; orbit.appendChild(b); return { el: b, o };
+    b.setAttribute('aria-label', o.titulo + ' · ' + catsDe(o)); b.lang = 'es'; orbit.appendChild(b); return { el: b, o };
   });
   const seps = [];
 
@@ -624,7 +627,7 @@ function campos(o) {
       const m = prev.querySelector('.media.w');
       if (m) scaleWeb(m, 214, 214 / (16 / 10));
     }
-    prev.querySelector('.cap').innerHTML = `${esc(p.o.titulo)}<span>${CATS[p.o.cat]}${p.o.anio ? ' · ' + p.o.anio : ''}${!p.o.enObras && (p.o.cat === 'fotografia' || p.o.cat === 'dibujo') ? ' · ' + nFotos(p.o) + ' ' + t(p.o.cat === 'dibujo' ? 'dibujos' : 'fotos') : ''}</span>`;
+    prev.querySelector('.cap').innerHTML = `${esc(p.o.titulo)}<span>${catsDe(p.o)}${p.o.anio ? ' · ' + p.o.anio : ''}${!p.o.enObras && (p.o.cat === 'fotografia' || p.o.cat === 'dibujo') ? ' · ' + nFotos(p.o) + ' ' + t(p.o.cat === 'dibujo' ? 'dibujos' : 'fotos') : ''}</span>`;
     placePreview(p); prev.classList.add('show');
   }
   let prevOf = null;
@@ -649,9 +652,9 @@ function campos(o) {
   let current = null;
   function openViewerInfo(p) {
     const o = p.o;
-    if (o.enObras) { info.innerHTML = `<h2 lang="es">${esc(o.titulo)}</h2><dl><dt>${t('categoria')}</dt><dd>${CATS[o.cat]}</dd></dl><p class="desc">${t('obras')}</p>`; return; }
+    if (o.enObras) { info.innerHTML = `<h2 lang="es">${esc(o.titulo)}</h2><dl><dt>${t('categoria')}</dt><dd>${catsDe(o)}</dd></dl><p class="desc">${t('obras')}</p>`; return; }
     info.innerHTML = `<h2 lang="es">${esc(o.titulo)}</h2><dl>
-      <dt>${t('categoria')}</dt><dd>${CATS[o.cat]}</dd>
+      <dt>${t('categoria')}</dt><dd>${catsDe(o)}</dd>
       ${campos(o).map(k => `<dt>${t(k)}</dt><dd>${esc(dash(val(o, k)))}</dd>`).join('')}</dl>
       <p class="desc"><span>${t('descripcion')}</span>${esc(dash(val(o, 'descripcion')))}</p>
       ${o.entrada ? `<p class="links"><a href="${esc(o.entrada)}" target="_top">${t('entrada')}</a></p>` : ''}
@@ -727,7 +730,7 @@ function campos(o) {
     document.querySelectorAll('[data-ta]').forEach(e => e.setAttribute('aria-label', t(e.dataset.ta)));
     document.querySelectorAll('.intro-nav button').forEach(b => { b.textContent = CATS[b.dataset.cat]; });
     document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === LANG ? 'true' : 'false'));
-    pieces.forEach(p => p.el.setAttribute('aria-label', p.o.titulo + ' · ' + CATS[p.o.cat]));
+    pieces.forEach(p => p.el.setAttribute('aria-label', p.o.titulo + ' · ' + catsDe(p.o)));
     viewer.setAttribute('aria-label', t('obra'));
     prevOf = null; if (hover) showPreview(hover);
     if (current && viewer.classList.contains('open')) {                        // el visor abierto se vuelve a escribir en el otro idioma
@@ -747,7 +750,7 @@ function campos(o) {
     cats.forEach(b => b.setAttribute('aria-pressed', 'false'));
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     document.body.classList.toggle('filter', on);
-    pieces.forEach(p => p.el.classList.toggle('on', on && p.o.cat === btn.dataset.cat));
+    pieces.forEach(p => p.el.classList.toggle('on', on && enCat(p.o, btn.dataset.cat)));
   }));
 
   // --- recursión: dentro de un marco, la propia web se resalta y, a partir del segundo nivel, se abre sola
