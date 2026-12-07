@@ -185,6 +185,7 @@ footer a,footer span,footer nav{font-size:inherit}                           /* 
       <button type="button" data-cat="videojuegos" aria-pressed="false">Videojuegos</button>
       <button type="button" data-cat="dibujo" aria-pressed="false">Dibujo</button>
       <button type="button" data-cat="fotografia" aria-pressed="false">Fotografía</button>
+      <button type="button" data-cat="escritura" aria-pressed="false">Escritura</button>
     </nav>
   </div>
   <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" lang="es">ES</button><span>·</span><button type="button" data-l="en" lang="en">EN</button></div>
@@ -224,20 +225,20 @@ const T = {
   es: { universo: 'Mi universo creativo:', contacto: 'Contacto', textos: 'Textos:', ficcion: 'Ficción', reflexion: 'Reflexión', psicoeducacion: 'Psicoeducación',
         cerrar: 'Cerrar ×', categorias: 'Categorías', galaxia: 'Galaxia de obras', categoria: 'Categoría', descripcion: 'Descripción', pronto: 'Próximamente',
         foto: 'foto', fotos: 'fotos', fotoAnt: 'Foto anterior', fotoSig: 'Foto siguiente', dibujo1: 'dibujo', dibujos: 'dibujos', dibAnt: 'Dibujo anterior', dibSig: 'Dibujo siguiente', entrada: 'Ir a la entrada →', fuera: 'Abrir en otra pestaña',
-        itch: 'Descargar en itch.io', itchAbrir: 'Abrir en itch.io', abrir: 'Abrir', bandcamp: 'Abrir en Bandcamp', youtube: 'Ver en YouTube', obra: 'Obra',
+        itch: 'Descargar en itch.io', itchAbrir: 'Abrir en itch.io', abrir: 'Abrir', abrirEntrada: 'Abrir entrada', bandcamp: 'Abrir en Bandcamp', youtube: 'Ver en YouTube', obra: 'Obra',
         anio: 'Año', camara: 'Cámara', software: 'Software', lugar: 'Lugar', lugares: 'Lugares', colaboradores: 'Colaboradores', instrumentos: 'Instrumentos', herramientas: 'Herramientas', tiempo: 'Tiempo de creación',
         obras: 'En construcción', meta: 'Portfolio — Violeta Sarabia' },
   en: { universo: 'My creative universe:', contacto: 'Contact', textos: 'Writing:', ficcion: 'Fiction', reflexion: 'Reflection', psicoeducacion: 'Psychoeducation',
         cerrar: 'Close ×', categorias: 'Categories', galaxia: 'Galaxy of works', categoria: 'Category', descripcion: 'Description', pronto: 'Coming soon',
         foto: 'photo', fotos: 'photos', fotoAnt: 'Previous photo', fotoSig: 'Next photo', dibujo1: 'drawing', dibujos: 'drawings', dibAnt: 'Previous drawing', dibSig: 'Next drawing', entrada: 'Go to the post →', fuera: 'Open in a new tab',
-        itch: 'Download on itch.io', itchAbrir: 'Open on itch.io', abrir: 'Open', bandcamp: 'Open on Bandcamp', youtube: 'Watch on YouTube', obra: 'Work',
+        itch: 'Download on itch.io', itchAbrir: 'Open on itch.io', abrir: 'Open', abrirEntrada: 'Open post', bandcamp: 'Open on Bandcamp', youtube: 'Watch on YouTube', obra: 'Work',
         anio: 'Year', camara: 'Camera', software: 'Software', lugar: 'Place', lugares: 'Places', colaboradores: 'Collaborators', instrumentos: 'Instruments', herramientas: 'Tools', tiempo: 'Time to make',
         obras: 'Under construction', meta: 'Portfolio — Violeta Sarabia' }
 };
 const t = k => T[LANG][k] || T.es[k] || k;
 const CATS_I18N = {
-  es: { sonido: 'Sonido', web: 'Web', audiovisual: 'Audiovisual', videojuegos: 'Videojuegos', dibujo: 'Dibujo', fotografia: 'Fotografía' },
-  en: { sonido: 'Sound', web: 'Web', audiovisual: 'Audiovisual', videojuegos: 'Video games', dibujo: 'Drawing', fotografia: 'Photography' }
+  es: { sonido: 'Sonido', web: 'Web', audiovisual: 'Audiovisual', videojuegos: 'Videojuegos', dibujo: 'Dibujo', fotografia: 'Fotografía', escritura: 'Escritura' },
+  en: { sonido: 'Sound', web: 'Web', audiovisual: 'Audiovisual', videojuegos: 'Video games', dibujo: 'Drawing', fotografia: 'Photography', escritura: 'Writing' }
 };
 const CATS = new Proxy({}, { get: (_, k) => CATS_I18N[LANG][k] });
 const val = (o, k) => (LANG === 'en' && o[k + '_en']) || o[k];                // cada campo puede llevar su versión en inglés: campo_en
@@ -250,7 +251,8 @@ const val = (o, k) => (LANG === 'en' && o[k + '_en']) || o[k];                //
    videojuegos: itch (página del juego), plataformas · pronto: true para «Próximamente»
    audiovisual: video (dirección para insertar) o, si no se puede insertar, tarjeta con enlace; poster: imagen de la vista previa
    sonido: bandcamp (número del álbum) · enlace + enlaceTexto: abrir fuera · entrada: entrada de esta web
-   web: enlace + enlaceWeb: bajo la descripción sale «Abrir dominio ↗» */
+   web: enlace + enlaceWeb: bajo la descripción sale «Abrir dominio ↗»
+   escritura: url (la entrada, en el marco de la vista previa y del visor) · enlace + enlaceTexto: 'abrirEntrada' → «Abrir entrada ↗» */
 // datos comunes a todas las series de dibujo
 const DIBUJO = {
   herramientas: 'Bolígrafos de precisión Sakura 005, 05, 1 (tinta)', herramientas_en: 'Sakura precision pens 005, 05, 1 (ink)',
@@ -355,12 +357,19 @@ const OBRAS = [
     herramientas: 'Camtasia Studio, Adobe Premiere Pro',
     lugares: 'La Térmica, Sala Theatro, Velvet Club, The Club (Málaga) · Fotomatón Bar (Madrid) · Sala X (Sevilla) · Planta Baja (Granada)',
     descripcion: 'Montaje audiovisual de videoclips.', descripcion_en: 'Audiovisual montage of music videos.' },
+  /* ESCRITURA */
+  { titulo: 'Emitir a un receptor', cat: 'escritura', anio: '2014', tiempo: 'Unos meses', tiempo_en: 'A few months',
+    url: 'entries/emitir-a-un-receptor.html', urlTexto: 'violetasarabia.com/entries/emitir-a-un-receptor',
+    enlace: 'entries/emitir-a-un-receptor.html', enlaceTexto: 'abrirEntrada',
+    descripcion: 'Relato premiado en el concurso andaluz Málaga Crea 2015 con el galardón a Primer Premio de Literatura en la modalidad Narrativa Breve y el Premio Especial Nuevas Tecnologías.',
+    descripcion_en: 'Short story awarded at the Andalusian competition Málaga Crea 2015 with the First Prize in Literature in the Short Fiction category and the Special New Technologies Award.' }
 ];
 // obras de las que aún no hay datos: dentro se ve «En construcción»
 OBRAS.forEach(o => { o.enObras = Object.keys(o).every(k => k === 'titulo' || k === 'cat'); });
 const FICHA = {                                                                // qué campos lleva cada categoría
   fotografia: ['anio', 'camara', 'software', 'lugar'],
   dibujo: ['herramientas', 'tiempo'],
+  escritura: ['anio', 'tiempo'],
   web: ['anio', 'colaboradores', 'herramientas', 'tiempo'],
   otras: ['anio', 'colaboradores', 'herramientas', 'tiempo', 'lugar']
 };
@@ -533,8 +542,8 @@ function campos(o) {
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const nFotos = o => (o.fotos && o.fotos.length) || 5;
   function mediaHTML(o, full) {                                                // full: en el visor (webs navegables, carrusel de fotos…)
-    const k = { sonido: 'a', fotografia: 'p', dibujo: 'p', web: 'w', videojuegos: 'v', audiovisual: 'v' }[o.cat];
-    const label = { sonido: '[ audio ]', fotografia: '[ foto ]', dibujo: '[ dibujo ]', web: '[ web ]', videojuegos: '[ juego ]', audiovisual: '[ vídeo ]' }[o.cat];
+    const k = { sonido: 'a', fotografia: 'p', dibujo: 'p', web: 'w', videojuegos: 'v', audiovisual: 'v', escritura: 'w' }[o.cat];
+    const label = { sonido: '[ audio ]', fotografia: '[ foto ]', dibujo: '[ dibujo ]', web: '[ web ]', videojuegos: '[ juego ]', audiovisual: '[ vídeo ]', escritura: '[ texto ]' }[o.cat];
     const dib = o.cat === 'dibujo';
     const inert = full ? '' : ' tabindex="-1" aria-hidden="true"';
     if (o.enObras) return `<div class="media v"><div class="game"><b>${esc(o.titulo)}</b>${t('obras')}</div></div>`;
