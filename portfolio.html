@@ -108,6 +108,7 @@ body.filter .sep{opacity:.25}
 .media .album b{font-weight:400;font-size:18px;color:var(--fg)}
 .media.embed{place-items:stretch}
 .media.img{display:block;aspect-ratio:auto;background:none;border:0}
+.media.dib{display:block;aspect-ratio:327/265;background:#0b0b0b}                   /* dibujo de texto animado de la portada (vista previa) */
 .media.img img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain}
 .viewer .stage .media.img img{height:100%;max-height:none}
 .media.embed iframe{width:100%;height:100%;border:0;display:block}
@@ -168,6 +169,7 @@ footer a,footer span,footer nav{font-size:inherit}                           /* 
 <link rel="icon" type="image/png" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script src="analytics.js" defer></script>
+<script src="portfolio/dibujo-ascii.js" defer></script>
 </head>
 <body>
 
@@ -254,6 +256,7 @@ const val = (o, k) => (LANG === 'en' && o[k + '_en']) || o[k];                //
    audiovisual: video (dirección para insertar) o, si no se puede insertar, tarjeta con enlace; poster: imagen de la vista previa
    sonido: bandcamp (número del álbum) · enlace + enlaceTexto: abrir fuera · entrada: entrada de esta web
    web: enlace + enlaceWeb: bajo la descripción sale «Abrir dominio ↗»
+   previewDibujo: 'testcard' → en la vista previa, el dibujo animado de la portada (portfolio/dibujo-ascii.js, generado con tools/gen_ascii.py)
    escritura: url (la entrada, en el marco de la vista previa y del visor) · enlace + enlaceTexto: 'abrirEntrada' → «Abrir entrada ↗» */
 // datos comunes a todas las series de dibujo
 const DIBUJO = {
@@ -334,7 +337,10 @@ const OBRAS = [
   { titulo: 'Personas', cat: 'fotografia', preview: 'portfolio/preview/personas.jpg',
     fotos: ['portfolio/fotos/personas/01.jpg', 'portfolio/fotos/personas/02.jpg', 'portfolio/fotos/personas/03.jpg', 'portfolio/fotos/personas/04.jpg', 'portfolio/fotos/personas/05.jpg', 'portfolio/fotos/personas/06.jpg', 'portfolio/fotos/personas/07.jpg', 'portfolio/fotos/personas/08.jpg', 'portfolio/fotos/personas/09.jpg', 'portfolio/fotos/personas/10.jpg', 'portfolio/fotos/personas/11.jpg', 'portfolio/fotos/personas/12.jpg'],
     ars: [0.6669, 0.6669, 1.4995, 0.8, 0.75, 0.6669, 1.4995, 0.6669, 0.6669, 0.5631, 0.6894, 0.6669] },
-  { titulo: 'National Geographic', cat: 'fotografia', preview: 'portfolio/preview/national-geographic.jpg',
+  { titulo: 'National Geographic', cat: 'fotografia', preview: 'portfolio/preview/national-geographic.jpg', sin: ['descripcion'],
+    anio: '2023-2025', camara: 'Canon EOS 500D 50mm', software: 'Adobe Lightroom',
+    lugares: 'Mariposario de Benalmádena, Serpentario de Fuengirola, Jardín Botánico de Málaga, Poitiers (Francia)',
+    lugares_en: 'Benalmádena Butterfly Park, Fuengirola Serpentarium, Málaga Botanical Garden, Poitiers (France)',
     fotos: ['portfolio/fotos/national-geographic/01.jpg', 'portfolio/fotos/national-geographic/02.jpg', 'portfolio/fotos/national-geographic/03.jpg', 'portfolio/fotos/national-geographic/04.jpg', 'portfolio/fotos/national-geographic/05.jpg', 'portfolio/fotos/national-geographic/06.jpg', 'portfolio/fotos/national-geographic/07.jpg', 'portfolio/fotos/national-geographic/08.jpg', 'portfolio/fotos/national-geographic/09.jpg', 'portfolio/fotos/national-geographic/10.jpg', 'portfolio/fotos/national-geographic/11.jpg'],
     ars: [0.75, 1.4995, 0.6669, 1.4995, 1.4995, 1.4995, 0.6669, 0.7756, 0.6669, 0.6669, 0.6669] },
   /* DIBUJO */
@@ -361,7 +367,7 @@ const OBRAS = [
     lugares: 'La Térmica, Sala Theatro, Velvet Club, The Club (Málaga) · Fotomatón Bar (Madrid) · Sala X (Sevilla) · Planta Baja (Granada)',
     descripcion: 'Montaje audiovisual de videoclips.', descripcion_en: 'Audiovisual montage of music videos.' },
   /* ESCRITURA */
-  { titulo: 'Emitir a un receptor', cat: 'escritura', anio: '2014', tiempo: 'Unos meses', tiempo_en: 'A few months',
+  { titulo: 'Emitir a un receptor', cat: 'escritura', previewDibujo: 'testcard', anio: '2014', tiempo: 'Unos meses', tiempo_en: 'A few months',
     url: 'entries/emitir-a-un-receptor.html', urlTexto: 'violetasarabia.com/entries/emitir-a-un-receptor',
     enlace: 'entries/emitir-a-un-receptor.html', enlaceTexto: 'abrirEntrada',
     descripcion: 'Relato premiado en el concurso andaluz Málaga Crea 2015 con el galardón a Primer Premio de Literatura en la modalidad Narrativa Breve y el Premio Especial Nuevas Tecnologías.',
@@ -567,6 +573,7 @@ function campos(o) {
     const dib = o.cat === 'dibujo';
     const inert = full ? '' : ' tabindex="-1" aria-hidden="true"';
     if (o.enObras) return `<div class="media v"><div class="game"><b>${esc(o.titulo)}</b>${t('obras')}</div></div>`;
+    if (!full && o.previewDibujo) return `<div class="media dib" data-dibujo="${esc(o.previewDibujo)}"></div>`;   // vista previa: el dibujo animado de la portada
     if (!full && o.preview) return `<div class="media img"><img src="${esc(o.preview)}" alt="" draggable="false"></div>`;          // vista previa: su imagen
     if (!full && o.videoPreview) return `<div class="media v embed"><iframe src="${esc(o.videoPreview)}" title="${esc(o.titulo)}" allow="autoplay; encrypted-media"${inert}></iframe></div>`;
     if (full && o.detalle) return `<div class="media img det" data-ar="${o.detalleAR || 16 / 9}"><img src="${esc(o.detalle)}" alt="${esc(o.titulo)}" draggable="false"></div>`;
@@ -643,17 +650,21 @@ function campos(o) {
       prevOf = p; prev.querySelector('.card').innerHTML = mediaHTML(p.o, false);
       const m = prev.querySelector('.media.w');
       if (m) scaleWeb(m, 214, 214 / (16 / 10));
+      if (anim) { anim.destroy(); anim = null; }
+      const dib = prev.querySelector('.media.dib');
+      if (dib && window.DibujoAscii) anim = DibujoAscii.crear(dib, dib.dataset.dibujo);
     }
+    if (anim) anim.play();
     prev.querySelector('.cap').innerHTML = `${esc(p.o.titulo)}<span>${catsDe(p.o)}${p.o.anio ? ' · ' + p.o.anio : ''}${!p.o.enObras && (p.o.cat === 'fotografia' || p.o.cat === 'dibujo') ? ' · ' + nFotos(p.o) + ' ' + t(p.o.cat === 'dibujo' ? 'dibujos' : 'fotos') : ''}</span>`;
     placePreview(p); prev.classList.add('show');
   }
-  let prevOf = null;
+  let prevOf = null, anim = null;
   function scaleWeb(m, w, h) {                                               // la web se dibuja a tamaño de escritorio (o móvil) y se reduce para caber en el marco
     const fr = m.querySelector('.scr iframe'); if (!fr) return;
     const sw = w - 2, sh = h - 24, VW = sw >= 600 || !m.closest('.viewer') ? 1280 : 390, k = sw / VW;
     Object.assign(fr.style, { width: VW + 'px', height: (sh / k) + 'px', transform: `scale(${k})` });
   }
-  function hidePreview() { hover = null; target = 1; prev.classList.remove('show'); }
+  function hidePreview() { hover = null; target = 1; prev.classList.remove('show'); if (anim) anim.pause(); }
   pieces.forEach(p => {
     p.el.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') showPreview(p); });   // con el dedo no hay vista previa: se abre directamente
     p.el.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hidePreview(); });
@@ -673,7 +684,7 @@ function campos(o) {
     info.innerHTML = `<h2 lang="es">${esc(o.titulo)}</h2><dl>
       <dt>${t('categoria')}</dt><dd>${catsDe(o)}</dd>
       ${campos(o).map(k => `<dt>${t(k)}</dt><dd>${esc(dash(val(o, k)))}</dd>`).join('')}</dl>
-      <p class="desc"><span>${t('descripcion')}</span>${esc(dash(val(o, 'descripcion')))}</p>
+      ${(o.sin || []).includes('descripcion') ? '' : `<p class="desc"><span>${t('descripcion')}</span>${esc(dash(val(o, 'descripcion')))}</p>`}
       ${o.entrada ? `<p class="links"><a href="${esc(o.entrada)}" target="_top">${t('entrada')}</a></p>` : ''}
       ${o.enlace ? `<p class="links"><a href="${esc(o.enlace)}" target="_blank" rel="noopener">${o.enlaceWeb ? t('abrir') + ' ' + esc(o.enlaceWeb) : t(o.enlaceTexto || 'fuera')} ↗</a></p>` : ''}`;
   }
