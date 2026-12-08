@@ -59,7 +59,8 @@ body.filter .sep{opacity:.25}
 .preview{position:absolute;z-index:4;left:0;top:0;width:230px;pointer-events:none;opacity:0;transform-origin:50% 100%;
   transform:scale(.4);transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.3,1)}
 .preview.show{opacity:1;transform:scale(1)}
-.preview .card{background:rgba(9,9,9,.92);border:1px solid var(--muted);padding:8px;filter:grayscale(1)}   /* la vista previa, siempre en blanco y negro */
+.preview .card{background:rgba(9,9,9,.92);border:1px solid var(--muted);padding:8px;filter:grayscale(1)}   /* la vista previa, en blanco y negro… */
+.preview .card.color{filter:none}                                                                          /* …salvo las obras con «previewColor» */
 .preview .media.w .bar span{font-size:10px}
 .preview .media.w .scr iframe{pointer-events:none}
 .preview .cap{font-size:13px;margin-top:0;padding:8px;line-height:1.35;background:rgba(9,9,9,.92);border:1px solid var(--muted);border-top:0}
@@ -257,6 +258,7 @@ const val = (o, k) => (LANG === 'en' && o[k + '_en']) || o[k];                //
    audiovisual: video (dirección para insertar) o, si no se puede insertar, tarjeta con enlace; poster: imagen de la vista previa
    sonido: bandcamp (número del álbum) · enlace + enlaceTexto: abrir fuera · entrada: entrada de esta web
    web: enlace + enlaceWeb: bajo la descripción sale «Abrir dominio ↗»
+   previewColor: true → vista previa a color (por defecto, en blanco y negro)
    previewDibujo: 'testcard' → en la vista previa, el dibujo animado de la portada (portfolio/dibujo-ascii.js, generado con tools/gen_ascii.py)
    escritura: url (la entrada, en el marco de la vista previa y del visor) · enlace + enlaceTexto: 'abrirEntrada' → «Abrir entrada ↗» */
 // datos comunes a todas las series de dibujo
@@ -380,7 +382,7 @@ const OBRAS = [
     lugares: 'La Térmica, Sala Theatro, Velvet Club, The Club (Málaga) · Fotomatón Bar (Madrid) · Sala X (Sevilla) · Planta Baja (Granada)',
     descripcion: 'Montaje audiovisual de videoclips.', descripcion_en: 'Audiovisual montage of music videos.' },
   /* ESCRITURA */
-  { titulo: 'Emitir a un receptor', cat: 'escritura', previewDibujo: 'testcard', anio: '2014', tiempo: 'Unos meses', tiempo_en: 'A few months',
+  { titulo: 'Emitir a un receptor', cat: 'escritura', previewDibujo: 'testcard', previewColor: true, anio: '2014', tiempo: 'Unos meses', tiempo_en: 'A few months',
     url: 'entries/emitir-a-un-receptor.html', urlTexto: 'violetasarabia.com/entries/emitir-a-un-receptor',
     enlace: 'entries/emitir-a-un-receptor.html', enlaceTexto: 'abrirEntrada',
     descripcion: 'Relato premiado en el concurso andaluz Málaga Crea 2015 con el galardón a Primer Premio de Literatura en la modalidad Narrativa Breve y el Premio Especial Nuevas Tecnologías.',
@@ -662,6 +664,7 @@ function campos(o) {
     hover = p; target = 0.05;
     if (prevOf !== p) {                                                        // (si es la misma obra, no se vuelve a cargar)
       prevOf = p; prev.querySelector('.card').innerHTML = mediaHTML(p.o, false);
+      prev.querySelector('.card').classList.toggle('color', !!p.o.previewColor);
       const m = prev.querySelector('.media.w');
       if (m) scaleWeb(m, 214, 214 / (16 / 10));
       if (anim) { anim.destroy(); anim = null; }
